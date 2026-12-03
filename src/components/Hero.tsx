@@ -4,9 +4,9 @@ import { ChevronDown } from 'lucide-react'
 import { LegoCube } from './LegoCube'
 
 const FACTS = [
-  { v: '275 KB', l: 'Tiny Windows speedup', c: 'text-slate-900 dark:text-white' },
-  { v: '< 50 ms', l: 'Instant cold start', c: 'text-cyan-600 dark:text-cyan-400' },
-  { v: '15 KB', l: 'Pure CSS 3D size', c: 'text-amber-600 dark:text-amber-400' },
+  { v: '275 KB', l: 'Win32 binary', c: 'text-slate-900 dark:text-white' },
+  { v: '< 50 ms', l: 'Cold start', c: 'text-cyan-600 dark:text-cyan-400' },
+  { v: '15 KB', l: 'CSS 3D core', c: 'text-amber-600 dark:text-amber-400' },
 ]
 
 export function Hero() {
@@ -65,18 +65,19 @@ export function Hero() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="mb-6 font-mono text-[11px] uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400"
+            transition={{ duration: 0.5 }}
+            className="mb-5 font-mono text-[11px] uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400"
           >
-            Delhi / South Asian University '29
+            Raghav Goyal · SAU '29 · Delhi
           </motion.div>
 
+          {/* 8. Clip-Path Reveal on primary 3D display headline */}
           <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)', y: 20, opacity: 0 }}
+            animate={reduce ? undefined : { clipPath: 'inset(0 0 0% 0)', y: 0, opacity: 1 }}
+            transition={{ duration: 0.78, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             style={reduce ? undefined : { z: 28, rotateX: textRotX }}
-            className="mb-6 text-4xl font-extrabold leading-[1.04] tracking-tight text-slate-900 transition-colors dark:text-white sm:text-5xl lg:text-[64px]"
+            className="mb-8 text-4xl font-extrabold leading-[1.04] tracking-tight text-slate-900 transition-colors dark:text-white sm:text-5xl lg:text-[64px]"
           >
             Engineering{' '}
             <span className="inline-block pr-1 font-serif text-[1.12em] font-normal italic tracking-normal text-flow-chromatic">
@@ -85,25 +86,14 @@ export function Hero() {
             in 3D.
           </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            style={reduce ? undefined : { z: 14 }}
-            className="mb-10 max-w-lg text-base font-light leading-relaxed text-slate-600 transition-colors dark:text-slate-300 sm:text-lg"
-          >
-            <strong className="font-semibold text-slate-950 dark:text-white">Raghav Goyal</strong>. Fast Windows apps,
-            indoor tracking without GPS, and offline radio networks.
-          </motion.p>
-
           {/* Metrics step outward in Z toward the cube */}
-          <div className="preserve-3d mb-10 grid w-full grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 transition-colors dark:divide-white/[0.08] dark:border-white/[0.08]">
+          <div className="preserve-3d mb-9 grid w-full grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 transition-colors dark:divide-white/[0.08] dark:border-white/[0.08]">
             {FACTS.map((f, i) => (
               <motion.div
                 key={f.v}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.6, delay: 0.22 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}
                 style={reduce ? undefined : { z: 12 + i * 8 }}
                 className={i === 0 ? 'py-4 pr-4' : i === 2 ? 'py-4 pl-4' : 'px-4 py-4'}
               >
@@ -118,7 +108,7 @@ export function Hero() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
+            transition={{ delay: 0.45 }}
             className="flex select-none items-center gap-3 font-mono text-xs text-slate-500 dark:text-slate-400"
           >
             <motion.span
@@ -128,7 +118,7 @@ export function Hero() {
             >
               <ChevronDown className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
             </motion.span>
-            <span>Scroll</span>
+            <span>Fly through</span>
             <span className="text-slate-300 dark:text-white/20">/</span>
             <span
               role="button"

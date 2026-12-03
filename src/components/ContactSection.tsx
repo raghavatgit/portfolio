@@ -27,11 +27,10 @@ export function ContactSection() {
   return (
     <SpatialSection id="contact" index="05 / 05">
       <SectionHeader
-        eyebrow="Get in touch"
+        eyebrow="05 / Contact"
         lead="Direct"
-        accent="Connections"
-        note="say hello"
-        right={<span className="text-emerald-600 dark:text-emerald-400">Open for freelance &amp; internships</span>}
+        accent="Reach"
+        right={<span className="text-emerald-600 dark:text-emerald-400">Available</span>}
       />
 
       {/* Oversized email with crisp 3D perspective lift */}
@@ -41,11 +40,11 @@ export function ContactSection() {
         whileHover={{ rotateX: 3, rotateY: -2, z: 16, scale: 1.008 }}
         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
         style={{ transformPerspective: 900, transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
-        className="group mb-14 block w-full text-left"
+        className="group mb-12 block w-full text-left"
         data-cursor
       >
         <span className="mb-2 block font-mono text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">
-          {copied === 'email' ? 'Copied to clipboard' : 'Click to copy email'}
+          {copied === 'email' ? 'Copied' : 'Copy email'}
         </span>
         <span className="flex flex-wrap items-center gap-4">
           <span className="font-display text-3xl font-extrabold tracking-tight text-flow-chromatic sm:text-5xl lg:text-6xl">
@@ -129,16 +128,15 @@ export function ContactSection() {
         })()}
       </div>
 
-      <p className="mt-8 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-        Also find me at{' '}
+      <div className="mt-7 flex items-center gap-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
         <a href={PROFILE.site} target="_blank" rel="noopener noreferrer" className="border-b border-slate-400 text-slate-800 hover:text-cyan-600 dark:border-white/30 dark:text-slate-200 dark:hover:text-cyan-300">
           crag.web.app
-        </a>{' '}
-        and{' '}
+        </a>
+        <span>/</span>
         <a href={PROFILE.portal} target="_blank" rel="noopener noreferrer" className="border-b border-slate-400 text-slate-800 hover:text-cyan-600 dark:border-white/30 dark:text-slate-200 dark:hover:text-cyan-300">
           contactraghav.web.app
         </a>
-      </p>
+      </div>
     </SpatialSection>
   )
 }

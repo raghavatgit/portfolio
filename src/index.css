@@ -3,6 +3,18 @@
 /* Class based dark variant so the theme toggle (html.dark / html.light) drives every dark: utility */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Registered custom properties for smooth Liquid Cursor Reveal mask interpolation */
+@property --inner-size {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --outer-size {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 /* Flowing accent bar (scroll progress, underlines) following the active color scheme */
 .bg-flow {
   background: linear-gradient(90deg, #00f0ff, #8b5cf6, #ec4899, #ffb800, #00e676, #00f0ff);
@@ -318,3 +330,70 @@ html.light .grain-overlay,
   border-radius: 0;
 }
 .slider-elite:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: 4px; }
+
+/* 1. Liquid Cursor Reveal Layer: radial mask spotlight over architectural micro-grid */
+.liquid-reveal-grid {
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+  transition: --inner-size 0.32s cubic-bezier(0.16, 1, 0.3, 1), --outer-size 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    black var(--inner-size, 0px),
+    transparent var(--outer-size, 0px)
+  );
+  mask-image: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    black var(--inner-size, 0px),
+    transparent var(--outer-size, 0px)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+html.light .liquid-reveal-grid,
+[data-theme="light"] .liquid-reveal-grid {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-reveal-grid {
+    transition: none !important;
+  }
+}
+
+/* 3D Flip Card Faces */
+.backface-hidden {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Native CSS View-Timeline Genie Entry/Exit Enhancement where supported */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes genie-band {
+      entry 0% {
+        opacity: 0.35;
+        transform: perspective(1200px) translateY(28px) scaleX(0.94) scaleY(0.96);
+      }
+      entry 100%,
+      exit 0% {
+        opacity: 1;
+        transform: perspective(1200px) translateY(0) scaleX(1) scaleY(1);
+      }
+      exit 100% {
+        opacity: 0.4;
+        transform: perspective(1200px) translateY(-22px) scaleX(0.95) scaleY(0.97);
+      }
+    }
+
+    .genie-scroll-item {
+      animation: genie-band auto linear both;
+      animation-timeline: view(block);
+    }
+  }
+}

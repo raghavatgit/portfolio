@@ -1,23 +1,59 @@
 import { useState, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Layers, Volume2, VolumeX, ArrowUp, Sparkles, Activity, Radio } from 'lucide-react'
+import { Layers, Volume2, VolumeX, ArrowUp } from 'lucide-react'
 import { useMascot } from '@/context/MascotContext'
 import { sfx } from '@/utils/sfx'
 
 const MASCOT_COLORS = [
-  '#FF3366', // 0: Coral (StreamShield)
-  '#0066FF', // 1: Cobalt
-  '#00F0FF', // 2: Cyan (Sidereal)
-  '#00E676', // 3: Emerald (NavDrishti)
-  '#FFA502', // 4: Amber (Aegis-Raksha)
-  '#8B5CF6', // 5: Violet (New-Atlas)
-  '#EC4899', // 6: Pink (BrandNest)
-  '#38BDF8', // 7: Glacier (Discord Player)
+  '#FF1853',
+  '#0066FF',
+  '#00F5FF',
+  '#00FF88',
+  '#FFAA00',
+  '#9D00FF',
+  '#FF007F',
+  '#00D4FF',
 ]
 
+function createMiniBevelBrick(size: number, height: number, bevel: number) {
+  const s = size - bevel * 2
+  const h = height - bevel * 2
+  const hs = s / 2
+  const r = 0.045
+  const shape = new THREE.Shape()
+  shape.moveTo(-hs + r, -hs)
+  shape.lineTo(hs - r, -hs)
+  shape.quadraticCurveTo(hs, -hs, hs, -hs + r)
+  shape.lineTo(hs, hs - r)
+  shape.quadraticCurveTo(hs, hs, hs - r, hs)
+  shape.lineTo(-hs + r, hs)
+  shape.quadraticCurveTo(-hs, hs, -hs, hs - r)
+  shape.lineTo(-hs, -hs + r)
+  shape.quadraticCurveTo(-hs, -hs, -hs + r, -hs)
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: h,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+  })
+  geo.rotateX(-Math.PI / 2)
+  geo.center()
+  geo.computeVertexNormals()
+  return geo
+}
+
+/**
+ * Enhanced 3D Docked Companion with:
+ * - Full 2x2 four-stud beveled bricks & dual rim lighting
+ * - #5 Genie Scroll dock/undock funnel trajectory
+ * - #3 Click angular momentum kick
+ */
 export function MascotCompanion() {
   const mountRef = useRef<HTMLDivElement>(null)
+  const spinBoostRef = useRef(0)
   const {
     isDocked,
     activeSection,
@@ -30,96 +66,108 @@ export function MascotCompanion() {
   } = useMascot()
 
   const [localExploded, setLocalExploded] = useState(false)
-  const [bubbleText, setBubbleText] = useState('3D Lego Cube')
+  const [bubbleText, setBubbleText] = useState('3D')
   const [showControls, setShowControls] = useState(false)
 
-  // Context-aware speech bubble text
   useEffect(() => {
     if (hoveredProject) {
-      setBubbleText(`Highlighting ${hoveredProject}`)
+      setBubbleText(hoveredProject)
     } else {
       switch (activeSection) {
         case 'projects':
-          setBubbleText('Inspecting projects')
+          setBubbleText('Work')
           break
         case 'sandbox':
-          setBubbleText('Trying 3D demos')
+          setBubbleText('3D Lab')
           break
         case 'stack':
-          setBubbleText('Spinning 3D skill map')
+          setBubbleText('Orbit')
           break
         case 'about':
-          setBubbleText('Built in Delhi')
+          setBubbleText('About')
           break
         case 'contact':
-          setBubbleText('Say hello')
+          setBubbleText('Contact')
           break
         default:
-          setBubbleText('Click to open 3D cube')
+          setBubbleText('Cube')
           break
       }
     }
   }, [activeSection, hoveredProject])
-
-  // Miniature Three.js Scene for the floating mascot
-  const brickGroupsRef = useRef<THREE.Group[]>([])
-  const coreRef = useRef<THREE.Mesh | null>(null)
 
   useEffect(() => {
     if (!isDocked) return
     const container = mountRef.current
     if (!container) return
 
-    const size = 110
+    const size = 48
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50)
-    camera.position.set(4.0, 3.2, 4.0)
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50)
+    camera.position.set(3.9, 3.1, 3.9)
     camera.lookAt(0, 0, 0)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    } catch {
+      return
+    }
     renderer.setSize(size, size)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.3
     container.appendChild(renderer.domElement)
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 2.0)
+    const ambient = new THREE.AmbientLight(0xffffff, 1.9)
     scene.add(ambient)
-    const direct = new THREE.DirectionalLight(0xffffff, 2.6)
-    direct.position.set(5, 7, 5)
+    const direct = new THREE.DirectionalLight(0xffffff, 3.2)
+    direct.position.set(5, 8, 6)
     scene.add(direct)
+    const cyanRim = new THREE.DirectionalLight(0x00f5ff, 2.6)
+    cyanRim.position.set(-6, -3, -5)
+    scene.add(cyanRim)
+    const pinkRim = new THREE.DirectionalLight(0xff007f, 2.2)
+    pinkRim.position.set(5, -4, -6)
+    scene.add(pinkRim)
 
     const masterGroup = new THREE.Group()
     scene.add(masterGroup)
 
-    // Glowing Central Core
-    const coreGeo = new THREE.IcosahedronGeometry(0.32, 1)
+    const coreGeo = new THREE.IcosahedronGeometry(0.3, 1)
     const coreMat = new THREE.MeshBasicMaterial({
       color: 0x00f0ff,
       wireframe: true,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.85,
     })
     const core = new THREE.Mesh(coreGeo, coreMat)
     masterGroup.add(core)
-    coreRef.current = core
 
-    // 8 Lego Bricks
     const brickSize = 0.82
-    const brickGeo = new THREE.BoxGeometry(brickSize, brickSize, brickSize)
-    const studGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.1, 16)
+    const brickHeight = 0.68
+    const brickGeo = createMiniBevelBrick(brickSize, brickHeight, 0.032)
+    const studGeo = new THREE.CylinderGeometry(0.11, 0.115, 0.11, 16)
 
     const offsets = [
-      { x: -0.44, y: 0.44, z: 0.44 },
-      { x: 0.44, y: 0.44, z: 0.44 },
-      { x: -0.44, y: 0.44, z: -0.44 },
-      { x: 0.44, y: 0.44, z: -0.44 },
-      { x: -0.44, y: -0.44, z: 0.44 },
-      { x: 0.44, y: -0.44, z: 0.44 },
-      { x: -0.44, y: -0.44, z: -0.44 },
-      { x: 0.44, y: -0.44, z: -0.44 },
+      { x: -0.44, y: 0.38, z: 0.44 },
+      { x: 0.44, y: 0.38, z: 0.44 },
+      { x: -0.44, y: 0.38, z: -0.44 },
+      { x: 0.44, y: 0.38, z: -0.44 },
+      { x: -0.44, y: -0.38, z: 0.44 },
+      { x: 0.44, y: -0.38, z: 0.44 },
+      { x: -0.44, y: -0.38, z: -0.44 },
+      { x: 0.44, y: -0.38, z: -0.44 },
     ]
 
     const brickGroups: THREE.Group[] = []
+    const materials: THREE.MeshPhysicalMaterial[] = []
+    const studPos = [
+      [-0.19, 0.19],
+      [0.19, 0.19],
+      [-0.19, -0.19],
+      [0.19, -0.19],
+    ]
 
     offsets.forEach((pos, idx) => {
       const bGroup = new THREE.Group()
@@ -129,72 +177,75 @@ export function MascotCompanion() {
         basePos: new THREE.Vector3(pos.x, pos.y, pos.z),
         explodeDir: new THREE.Vector3(
           pos.x > 0 ? 0.65 : -0.65,
-          pos.y > 0 ? 0.65 : -0.65,
+          pos.y > 0 ? 0.6 : -0.6,
           pos.z > 0 ? 0.65 : -0.65
         ),
       }
 
+      const col = new THREE.Color(MASCOT_COLORS[idx])
       const mat = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(MASCOT_COLORS[idx]),
-        roughness: 0.14,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.1,
+        color: col,
+        roughness: 0.08,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        emissive: col,
+        emissiveIntensity: 0.12,
       })
+      materials.push(mat)
 
-      const body = new THREE.Mesh(brickGeo, mat)
-      bGroup.add(body)
-
-      const stud = new THREE.Mesh(studGeo, mat)
-      stud.position.set(0, brickSize / 2 + 0.05, 0)
-      bGroup.add(stud)
+      bGroup.add(new THREE.Mesh(brickGeo, mat))
+      studPos.forEach(([sx, sz]) => {
+        const stud = new THREE.Mesh(studGeo, mat)
+        stud.position.set(sx, brickHeight / 2 + 0.045, sz)
+        bGroup.add(stud)
+      })
 
       masterGroup.add(bGroup)
       brickGroups.push(bGroup)
     })
 
-    brickGroupsRef.current = brickGroups
-
-    let frameId: number
+    let frameId = 0
     let clock = 0
 
     const animate = () => {
       frameId = requestAnimationFrame(animate)
-      clock += 0.02
+      clock += 0.022
 
-      masterGroup.rotation.y += 0.012
-      core.rotation.x -= 0.015
+      spinBoostRef.current *= 0.92
+      masterGroup.rotation.y += 0.014 + spinBoostRef.current
+      core.rotation.x -= 0.018
 
-      // Mode Reactions
       const isExploded = localExploded || mascotMode === 'exploded'
       const isWave = mascotMode === 'wave'
       const isBeacon = mascotMode === 'beacon'
 
-      if (coreRef.current && isBeacon) {
-        const pulse = 1 + Math.sin(clock * 5) * 0.25
-        coreRef.current.scale.set(pulse, pulse, pulse)
+      if (isBeacon) {
+        const pulse = 1 + Math.sin(clock * 4) * 0.22
+        core.scale.setScalar(pulse)
+      } else {
+        core.scale.setScalar(1)
       }
 
       brickGroups.forEach((bGroup, idx) => {
         const base = bGroup.userData.basePos as THREE.Vector3
         const explodeDir = bGroup.userData.explodeDir as THREE.Vector3
-        let target = base.clone()
+        const target = base.clone()
 
         if (isExploded) {
           target.add(explodeDir)
           target.y += Math.sin(clock * 2 + idx) * 0.05
         } else if (isWave) {
-          target.y += Math.sin(clock * 3 + idx * 0.8) * 0.25
+          target.y += Math.sin(clock * 3 + idx * 0.8) * 0.22
         }
 
-        // Spotlight Reaction: if this brick is spotlighted by the user hovering a project card
         if (highlightedBrickIndex === idx) {
-          target.add(explodeDir.clone().multiplyScalar(0.5))
-          bGroup.scale.lerp(new THREE.Vector3(1.22, 1.22, 1.22), 0.15)
+          target.add(explodeDir.clone().multiplyScalar(0.52))
+          bGroup.scale.lerp(new THREE.Vector3(1.22, 1.22, 1.22), 0.16)
         } else {
-          bGroup.scale.lerp(new THREE.Vector3(1, 1, 1), 0.15)
+          bGroup.scale.lerp(new THREE.Vector3(1, 1, 1), 0.16)
         }
 
-        bGroup.position.lerp(target, 0.12)
+        bGroup.position.lerp(target, 0.14)
       })
 
       renderer.render(scene, camera)
@@ -208,6 +259,8 @@ export function MascotCompanion() {
       brickGeo.dispose()
       studGeo.dispose()
       coreGeo.dispose()
+      coreMat.dispose()
+      materials.forEach((m) => m.dispose())
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement)
       }
@@ -215,6 +268,7 @@ export function MascotCompanion() {
   }, [isDocked, localExploded, mascotMode, highlightedBrickIndex])
 
   const handleClickMascot = () => {
+    spinBoostRef.current = 0.22
     setLocalExploded((prev) => {
       const next = !prev
       sfx.playExplode(next)
@@ -231,36 +285,25 @@ export function MascotCompanion() {
     <AnimatePresence>
       {isDocked && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.6, y: 40 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.6, y: 40 }}
-          transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+          initial={{ opacity: 0, scaleX: 0.22, scaleY: 0.08, y: -70, x: -28 }}
+          animate={{ opacity: 1, scaleX: 1, scaleY: 1, y: 0, x: 0 }}
+          exit={{ opacity: 0, scaleX: 0.18, scaleY: 0.06, y: -60, x: -24 }}
+          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformOrigin: 'bottom right' }}
           onMouseEnter={() => setShowControls(true)}
           onMouseLeave={() => setShowControls(false)}
-          className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2.5 pointer-events-auto select-none"
+          className="pointer-events-auto fixed bottom-5 right-5 z-50 flex select-none flex-col items-end gap-2"
         >
-          {/* Cursive Context-Aware Status Tag */}
           <motion.div
             key={bubbleText}
-            initial={{ opacity: 0, y: 6, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="flex items-center gap-2 border border-cyan-500/35 bg-white/95 px-3 py-1 shadow-xl shadow-black/10 backdrop-blur-xl transition-colors dark:border-cyan-400/40 dark:bg-[#090d18]/95 dark:shadow-black/70"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="border border-cyan-500/35 bg-white/95 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-cyan-700 shadow-lg backdrop-blur-xl dark:border-cyan-400/35 dark:bg-[#090d18]/95 dark:text-cyan-300"
           >
-            {activeSection === 'contact' ? (
-              <Radio className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
-            ) : activeSection === 'sandbox' ? (
-              <Activity className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-            ) : (
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300" />
-            )}
-            <span className="font-cursive text-cyan-700 dark:text-cyan-200 text-base tracking-wide whitespace-nowrap">
-              {bubbleText}
-            </span>
+            {bubbleText}
           </motion.div>
 
-          {/* Floating Mascot HUD Dock */}
-          <div className="flex items-center gap-2 border border-slate-300 bg-white/90 p-1.5 shadow-2xl shadow-black/15 backdrop-blur-2xl transition-colors dark:border-white/[0.15] dark:bg-[#080b16]/92 dark:shadow-black/80">
-            {/* Expanded Controls on Hover */}
+          <div className="flex items-center gap-1.5 border border-slate-300 bg-white/90 p-1.5 shadow-2xl shadow-black/15 backdrop-blur-2xl transition-colors dark:border-white/[0.15] dark:bg-[#080b16]/92 dark:shadow-black/80">
             <AnimatePresence>
               {showControls && (
                 <motion.div
@@ -269,58 +312,55 @@ export function MascotCompanion() {
                   exit={{ opacity: 0, width: 0 }}
                   className="flex items-center gap-1.5 overflow-hidden pr-1"
                 >
-                  {/* Explode Toggle */}
                   <button
                     type="button"
                     onClick={() => {
                       const next = !localExploded
+                      spinBoostRef.current = 0.18
                       sfx.playExplode(next)
                       setLocalExploded(next)
                       setMascotMode(next ? 'exploded' : 'assembled')
                     }}
                     className={`p-2 transition-colors ${
                       localExploded
-                        ? 'bg-cyan-500 text-slate-950 font-bold'
+                        ? 'bg-cyan-500 font-bold text-slate-950'
                         : 'bg-slate-100 text-slate-700 hover:text-slate-950 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:text-white'
                     }`}
                     title="Open / Close 3D Cube"
                   >
-                    <Layers className="w-3.5 h-3.5" />
+                    <Layers className="h-3.5 w-3.5" />
                   </button>
 
-                  {/* Return to Hero */}
                   <button
                     type="button"
                     onClick={handleScrollToTop}
-                    className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-950 dark:bg-white/[0.06] dark:hover:bg-white/[0.14] dark:text-slate-300 dark:hover:text-white transition-colors"
-                    title="Back to top"
+                    className="bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200 hover:text-slate-950 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.14] dark:hover:text-white"
+                    title="Top"
                   >
-                    <ArrowUp className="w-3.5 h-3.5" />
+                    <ArrowUp className="h-3.5 w-3.5" />
                   </button>
 
-                  {/* Sound Toggle */}
                   <button
                     type="button"
                     onClick={() => setSoundEnabled(!soundEnabled)}
-                    className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-950 dark:bg-white/[0.06] dark:hover:bg-white/[0.14] dark:text-slate-300 dark:hover:text-white transition-colors"
+                    className="bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200 hover:text-slate-950 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.14] dark:hover:text-white"
                     title={soundEnabled ? 'Mute' : 'Unmute'}
                   >
                     {soundEnabled ? (
-                      <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                      <Volume2 className="h-3.5 w-3.5 text-amber-400" />
                     ) : (
-                      <VolumeX className="w-3.5 h-3.5 text-slate-500" />
+                      <VolumeX className="h-3.5 w-3.5 text-slate-500" />
                     )}
                   </button>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* 3D Interactive Mascot Canvas Square Viewport */}
             <div
               ref={mountRef}
               onClick={handleClickMascot}
               className="relative flex h-12 w-12 cursor-pointer items-center justify-center overflow-hidden border border-cyan-500/45 bg-gradient-to-br from-cyan-500/10 via-indigo-500/10 to-purple-500/10 transition-transform hover:scale-105 active:scale-95"
-              title="Raghav's 3D Lego Mascot: Click to snap/open or hover for controls"
+              title="Click: momentum spin & open"
             />
           </div>
         </motion.div>

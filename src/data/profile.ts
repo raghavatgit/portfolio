@@ -1,4 +1,4 @@
-// Single source of truth, grounded in github.com/raghavatgit (profile, README, 19 repos, language stats).
+// Single source of truth, grounded in github.com/raghavatgit (19 public repos, language stats).
 
 export const PROFILE = {
   name: 'Raghav Goyal',
@@ -18,7 +18,6 @@ export const PROFILE = {
   joined: 2026,
 }
 
-// Share of code across all public repositories (GitHub languages API).
 export const LANGUAGES: { name: string; pct: number; color: string }[] = [
   { name: 'JavaScript', pct: 67.1, color: '#F7DF1E' },
   { name: 'TypeScript', pct: 6.3, color: '#3B82F6' },
@@ -47,7 +46,7 @@ export const SKILLS: Skill[] = [
   { id: 'wpf', label: 'WPF UI' },
   { id: 'powershell', label: 'PowerShell' },
   { id: 'cpp', label: 'C++' },
-  { id: 'esp32', label: 'ESP32 Chips' },
+  { id: 'esp32', label: 'ESP32' },
   { id: 'lora', label: 'LoRa Radio' },
   { id: 'ble', label: 'Bluetooth LE' },
   { id: 'flutter', label: 'Flutter' },
@@ -63,7 +62,7 @@ export const SKILLS: Skill[] = [
   { id: 'threejs', label: 'Three.js' },
   { id: 'webaudio', label: 'Web Audio' },
   { id: 'firebase', label: 'Firebase' },
-  { id: 'tailwind', label: 'Tailwind CSS' },
+  { id: 'tailwind', label: 'Tailwind' },
 ]
 
 export type LabId = 'mesh' | 'inertial' | 'cloak'
@@ -90,12 +89,8 @@ export const WORKS: Work[] = [
     title: 'StreamShield',
     year: '2026',
     kind: 'Screen privacy',
-    line: 'Hides private windows when you share your screen on OBS, Discord, or Zoom.',
-    facts: [
-      'Uses built-in Windows privacy flags so recorders skip chosen windows',
-      'Runs in the background using under 25 MB of memory',
-      'Fast Rust core connected to a smooth desktop interface',
-    ],
+    line: 'Cloaks private windows from OBS, Discord, and Zoom.',
+    facts: ['Windows display privacy flag', '< 25 MB memory', 'Rust + Tauri core'],
     skills: ['rust', 'tauri', 'winapi', 'typescript', 'react'],
     color: '#FF4757',
     brick: 0,
@@ -108,12 +103,8 @@ export const WORKS: Work[] = [
     title: 'AnxiouslyOptimized',
     year: '2026',
     kind: 'Windows speedup',
-    line: 'A tiny 275 KB Windows cleaner that cuts background lag and opens in 50 ms.',
-    facts: [
-      'Safely tunes settings for both Windows 10 and Windows 11',
-      'Creates automatic backups and restore points before every change',
-      'Runs natively on Windows with zero extra downloads required',
-    ],
+    line: '275 KB Windows tuner that launches in under 50 ms.',
+    facts: ['Win 10 & 11 engine', 'Auto restore backups', 'Zero external runtimes'],
     skills: ['csharp', 'wpf', 'powershell', 'winapi'],
     color: '#0066FF',
     brick: 1,
@@ -123,13 +114,9 @@ export const WORKS: Work[] = [
     id: 'aegis-raksha',
     title: 'Aegis-Raksha',
     year: '2026',
-    kind: 'Offline messaging',
-    line: 'Long-range radios that pass emergency messages along when cell towers fail.',
-    facts: [
-      'Smart hop limits stop radio loops and block duplicate messages',
-      'Mobile app talks to nearby radios over offline Bluetooth',
-      'USB base hubs upload rescue locations once online again',
-    ],
+    kind: 'Offline mesh',
+    line: 'Long-range LoRa radios relaying SOS alerts off-grid.',
+    facts: ['Smart hop loop guard', 'Offline Bluetooth app', 'USB field telemetry'],
     skills: ['cpp', 'esp32', 'lora', 'ble', 'flutter', 'python'],
     color: '#FFA502',
     brick: 4,
@@ -141,12 +128,8 @@ export const WORKS: Work[] = [
     title: 'NavDrishti',
     year: '2026',
     kind: 'Indoor tracking',
-    line: 'Tracks movement inside buildings and tunnels where GPS signals disappear.',
-    facts: [
-      'Reads 6-axis motion sensors to map direction and footsteps',
-      'Smart smoothing corrects sensor drift whenever you stop walking',
-      'Built for Smart India Hackathon 2026',
-    ],
+    line: 'Tracks footsteps inside tunnels and buildings without GPS.',
+    facts: ['6-axis motion AI', 'Zero-velocity drift reset', 'SIH 2026 build'],
     skills: ['python', 'tcn', 'kalman', 'javascript'],
     color: '#00E676',
     brick: 3,
@@ -158,12 +141,8 @@ export const WORKS: Work[] = [
     title: 'Bitverse Agrostat',
     year: '2026',
     kind: 'Smart farming',
-    line: 'Streams live soil measurements from field probes straight into a farm dashboard.',
-    facts: [
-      'Live soil nutrient, moisture, and temperature readings',
-      'Fast server predicts crop disease risk early',
-      'Real-time React dashboard for quick farm monitoring',
-    ],
+    line: 'Live ESP32 soil probes streaming into a crop-risk view.',
+    facts: ['NPK & moisture stream', 'FastAPI risk model', 'Live React charts'],
     skills: ['esp32', 'python', 'fastapi', 'websockets', 'react'],
     color: '#10B981',
     brick: 5,
@@ -173,13 +152,9 @@ export const WORKS: Work[] = [
     id: 'contactme',
     title: 'ContactMe',
     year: '2026',
-    kind: '3D web design',
-    line: 'A 3D web card tilted by your mouse speed, made with pure CSS instead of heavy 3D engines.',
-    facts: [
-      'Smooth 3D depth math running under 1 ms per frame',
-      'Entire site compresses to under 15 KB',
-      'Loads globally in milliseconds on Firebase hosting',
-    ],
+    kind: 'CSS 3D',
+    line: 'Velocity-tilted 3D space in pure CSS under 15 KB.',
+    facts: ['< 1 ms frame loop', '15 KB gzipped', 'Firebase edge'],
     skills: ['css3d', 'javascript', 'firebase'],
     color: '#8B5CF6',
     brick: 5,
@@ -191,12 +166,8 @@ export const WORKS: Work[] = [
     title: 'Sidereal',
     year: '2026',
     kind: '3D space sim',
-    line: 'Steer a spacecraft across a real-time 3D solar system powered by gravity.',
-    facts: [
-      'Realistic planet orbits and gravity pulls',
-      'Custom 3D sunlight, shadows, and glow effects',
-      'Runs at a steady 60 FPS inside your browser',
-    ],
+    line: 'Flyable spacecraft inside a live 3D gravity system.',
+    facts: ['Real orbital gravity', 'Custom GLSL sun glow', 'Locked 60 FPS'],
     skills: ['threejs', 'typescript', 'javascript'],
     color: '#00F0FF',
     brick: 2,
@@ -207,12 +178,8 @@ export const WORKS: Work[] = [
     title: 'YTM Player',
     year: '2026',
     kind: 'Audio plugin',
-    line: 'Brings YouTube Music right inside Discord with soft ambient album colors.',
-    facts: [
-      'Balances volume smoothly between loud and quiet songs',
-      'Instant play, pause, and skip controls with zero delay',
-      'Updates your Discord live listening status automatically',
-    ],
+    line: 'YouTube Music inside Discord with ambient album lighting.',
+    facts: ['Auto loudness balance', 'Zero-lag playback', 'Live Discord status'],
     skills: ['typescript', 'react', 'webaudio'],
     color: '#38BDF8',
     brick: 7,
@@ -222,13 +189,9 @@ export const WORKS: Work[] = [
     id: 'brandnest',
     title: 'BrandNest',
     year: '2026',
-    kind: 'Video showcase',
-    line: 'A visual showcase built to stream sharp 4K brand reels without buffering.',
-    facts: [
-      'Instant video playback',
-      'Zero page jumping while media loads',
-      'Clean custom typography',
-    ],
+    kind: '4K showcase',
+    line: 'Zero-buffer 4K brand reel platform.',
+    facts: ['Instant 4K start', 'Zero layout shift', 'Custom display type'],
     skills: ['react', 'tailwind', 'typescript'],
     color: '#EC4899',
     brick: 6,
@@ -239,12 +202,8 @@ export const WORKS: Work[] = [
     title: 'Orbit SmartCity',
     year: '2026',
     kind: 'City portal',
-    line: 'Brings public transport, city services, and emergency help into one organized site.',
-    facts: [
-      'Built with React 18 and Vite',
-      'Fast responsive design with Tailwind CSS',
-      'Clean multi-page service finder',
-    ],
+    line: 'Unified transit, civic services, and dispatch hub.',
+    facts: ['React 18 + Vite', 'Tailwind system', 'Modular routing'],
     skills: ['react', 'tailwind', 'javascript'],
     color: '#6366F1',
     brick: 1,
@@ -253,14 +212,14 @@ export const WORKS: Work[] = [
 ]
 
 export const STATS = [
-  { value: 910, suffix: '+', label: 'GitHub updates this year' },
-  { value: 210, suffix: '+', label: 'coding challenges solved' },
-  { value: 110, suffix: '+', label: 'study notes documented' },
-  { value: 19, suffix: '', label: 'public projects built' },
+  { value: 910, suffix: '+', label: 'Commits (2026)' },
+  { value: 210, suffix: '+', label: 'DSA solved' },
+  { value: 110, suffix: '+', label: 'Systems notes' },
+  { value: 19, suffix: '', label: 'Public repos' },
 ]
 
 export const SERVICES = [
-  { n: '01', title: 'Desktop apps', line: 'Fast Windows utilities built in C#, Rust, and Tauri.' },
-  { n: '02', title: '3D websites', line: 'Interactive web experiences with real depth and tiny file sizes.' },
-  { n: '03', title: 'Fast launches', line: 'Taking ideas from scratch to live apps on Firebase and Google Cloud.' },
+  { n: '01', title: 'Native apps', line: 'C#, Rust & Tauri desktop tools.' },
+  { n: '02', title: '3D web', line: 'Spatial interfaces with tiny bundles.' },
+  { n: '03', title: 'MVPs', line: 'Concept to live cloud product.' },
 ]

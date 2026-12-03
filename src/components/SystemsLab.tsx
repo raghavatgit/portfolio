@@ -565,8 +565,8 @@ function MeshSim({ pal }: { pal: PaletteRef }) {
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
       </div>
       <Controls
-        readout={`reached ${stats.reached}/${stats.total}   signals ${stats.tx}   repeats blocked ${stats.suppressed}   max jumps ${stats.hops}`}
-        hint="Click any tower to send an SOS. Drag background to tilt 3D view. Right-click turns tower off."
+        readout={`nodes ${stats.reached}/${stats.total}   tx ${stats.tx}   dedup ${stats.suppressed}   hops ${stats.hops}`}
+        hint="Click: SOS · Drag: 3D orbit · Right-click: kill"
       >
         <Slider
           label="Signal reach"
@@ -868,8 +868,8 @@ function InertialSim({ pal }: { pal: PaletteRef }) {
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
       </div>
       <Controls
-        readout={`sensor drift ${err.raw.toFixed(1)} m   smart path ${fusion ? err.fused.toFixed(1) : 'off'} m`}
-        hint="Click to bump the motion sensor. Drag anywhere to rotate the 3D floor."
+        readout={`raw ${err.raw.toFixed(1)} m   smart ${fusion ? err.fused.toFixed(1) : 'off'} m`}
+        hint="Click: jolt sensor · Drag: 3D orbit"
       >
         <Slider
           label="Sensor wobble"
@@ -980,8 +980,8 @@ function CloakSim() {
       </div>
 
       <Controls
-        readout={`${Object.values(hidden).filter(Boolean).length} of ${WINDOWS.length} windows hidden from stream`}
-        hint="Click any window on the left to toggle privacy. Drag the slider to tilt window layers in 3D."
+        readout={`${Object.values(hidden).filter(Boolean).length}/${WINDOWS.length} cloaked`}
+        hint="Click window: cloak · Slider: Z-tilt"
       >
         <Slider
           label="3D layer tilt"
@@ -1050,10 +1050,48 @@ function Slider({
 }
 
 const TABS: { id: LabId; label: string; project: string }[] = [
-  { id: 'mesh', label: 'Offline Radio Mesh', project: 'Aegis-Raksha' },
-  { id: 'inertial', label: 'Indoor Tracking', project: 'NavDrishti' },
-  { id: 'cloak', label: 'Screen Privacy Shield', project: 'StreamShield' },
+  { id: 'mesh', label: 'Radio Mesh', project: 'Aegis-Raksha' },
+  { id: 'inertial', label: 'Indoor Track', project: 'NavDrishti' },
+  { id: 'cloak', label: 'Capture Shield', project: 'StreamShield' },
 ]
+
+const BUILD_STAGES = ['MESH', 'SOLVER', 'RENDER', 'LIVE'] as const
+
+/** 10. Agentic Build: autonomous self-constructing pipeline trace when entering view or switching modules. */
+function AgenticBuildStrip({ activeTab }: { activeTab: LabId }) {
+  const [step, setStep] = useState(0)
+
+  useEffect(() => {
+    setStep(0)
+    const timers = BUILD_STAGES.map((_, idx) =>
+      window.setTimeout(() => setStep(idx + 1), 110 + idx * 140)
+    )
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [activeTab])
+
+  return (
+    <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
+      <div className="flex items-center gap-3">
+        {BUILD_STAGES.map((stage, i) => {
+          const done = step > i
+          return (
+            <span key={stage} className="flex items-center gap-2">
+              <span
+                className={`inline-block h-1.5 w-1.5 transition-colors duration-200 ${
+                  done ? 'bg-cyan-500 dark:bg-cyan-400' : 'bg-slate-300 dark:bg-white/15'
+                }`}
+              />
+              <span className={done ? 'text-slate-900 dark:text-slate-200' : 'opacity-45'}>{stage}</span>
+            </span>
+          )
+        })}
+      </div>
+      <span className="tabular-nums text-cyan-600 dark:text-cyan-400">
+        {Math.min(100, step * 25)}%
+      </span>
+    </div>
+  )
+}
 
 export function SystemsLab() {
   const [tab, setTab] = useState<LabId>('mesh')
@@ -1080,12 +1118,10 @@ export function SystemsLab() {
   return (
     <SpatialSection id="sandbox" index="02 / 05">
       <SectionHeader
-        eyebrow="Interactive demos"
-        lead="Try the"
-        accent="Live 3D Systems"
+        eyebrow="02 / Lab"
+        lead="Live 3D"
+        accent="Simulations"
         accentClass="text-flow-vibrant"
-        note="click & drag inside"
-        right={<span>Runs smoothly inside your browser</span>}
       />
 
       <div className="mb-0 flex flex-wrap gap-x-8 gap-y-2 border-b border-slate-200 dark:border-white/[0.1]">
@@ -1110,6 +1146,7 @@ export function SystemsLab() {
       </div>
 
       <div className="border-x border-b border-slate-200 bg-white/55 backdrop-blur-sm transition-colors dark:border-white/[0.1] dark:bg-black/30">
+        <AgenticBuildStrip activeTab={tab} />
         {tab === 'mesh' && <MeshSim pal={pal} />}
         {tab === 'inertial' && <InertialSim pal={pal} />}
         {tab === 'cloak' && <CloakSim />}

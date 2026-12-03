@@ -9,6 +9,11 @@ const SCHEME_HEX: Record<ColorScheme, [number, number]> = {
   violet: [0xa855f7, 0xec4899],
 }
 
+/**
+ * 2. 3D Page Flythrough & 7. Hyperspace Tunnel:
+ * - Camera flies through calibrated octagonal 3D portal gates & faceted gimbal sculptures along Z
+ * - Scroll velocity stretches 220 cylindrical star-streaks & widens FOV into a Hyperspace Warp Tunnel
+ */
 export function FlowingBackground() {
   const { theme, colorScheme } = useTheme()
   const isLight = theme === 'light'
@@ -36,61 +41,83 @@ export function FlowingBackground() {
     const width = host.clientWidth || window.innerWidth
     const height = host.clientHeight || window.innerHeight
     renderer.setSize(width, height)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6))
     host.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 120)
-    camera.position.set(0, 1.2, 10)
+    const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 130)
+    camera.position.set(0, 0.9, 10)
 
     const worldGroup = new THREE.Group()
     scene.add(worldGroup)
 
-    // Calibrated architectural 3D floor & ceiling grids extending down Z-depth
-    const gridFloor = new THREE.GridHelper(64, 48, 0x00f0ff, 0x334155)
-    gridFloor.position.set(0, -5.2, -12)
+    // Calibrated architectural 3D floor & ceiling grids
+    const gridFloor = new THREE.GridHelper(68, 52, 0x00f0ff, 0x334155)
+    gridFloor.position.set(0, -5.2, -16)
     const floorMats = Array.isArray(gridFloor.material) ? gridFloor.material : [gridFloor.material]
     floorMats.forEach((m) => {
       m.transparent = true
-      m.opacity = 0.16
+      m.opacity = 0.14
     })
     worldGroup.add(gridFloor)
 
-    const gridRoof = new THREE.GridHelper(64, 32, 0x8b5cf6, 0x1e293b)
-    gridRoof.position.set(0, 7.2, -12)
+    const gridRoof = new THREE.GridHelper(68, 34, 0x8b5cf6, 0x1e293b)
+    gridRoof.position.set(0, 7.0, -16)
     const roofMats = Array.isArray(gridRoof.material) ? gridRoof.material : [gridRoof.material]
     roofMats.forEach((m) => {
       m.transparent = true
-      m.opacity = 0.09
+      m.opacity = 0.08
     })
     worldGroup.add(gridRoof)
 
-    // Precision vertical laser columns framing the corridor symmetrically on Left & Right rails
-    const pillarGeo = new THREE.BufferGeometry()
-    const pillarPts: number[] = []
-    const zStations = [-3, -9, -15, -21, -27, -33]
-    zStations.forEach((z) => {
-      pillarPts.push(-8.2, -5.2, z, -8.2, 7.2, z)
-      pillarPts.push(8.2, -5.2, z, 8.2, 7.2, z)
-    })
-    pillarGeo.setAttribute('position', new THREE.Float32BufferAttribute(pillarPts, 3))
-    const pillarMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.12 })
-    const pillars = new THREE.LineSegments(pillarGeo, pillarMat)
-    worldGroup.add(pillars)
+    // 2. 3D Page Flythrough: Concentric octagonal architectural portal frames along the camera corridor
+    const gateGeo = new THREE.RingGeometry(5.8, 5.88, 8)
+    const gateInnerGeo = new THREE.RingGeometry(5.15, 5.18, 8)
+    const gateMats: THREE.MeshBasicMaterial[] = []
+    const gates: THREE.Group[] = []
 
-    // Shared sculptural geometries placed at exact symmetric corridor stations
-    const cubeEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.3, 1.3, 1.3))
-    const innerOctaEdges = new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.68, 0))
-    const ringGeo = new THREE.TorusGeometry(1.15, 0.014, 8, 48)
+    for (let i = 0; i < 8; i++) {
+      const gGroup = new THREE.Group()
+      const zPos = 2 - i * 6.2
+      gGroup.position.set(0, 0.6, zPos)
+      gGroup.rotation.z = (i % 2) * (Math.PI / 8)
+
+      const mOuter = new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+      })
+      const mInner = new THREE.MeshBasicMaterial({
+        color: 0x8b5cf6,
+        transparent: true,
+        opacity: 0.09,
+        side: THREE.DoubleSide,
+      })
+      gateMats.push(mOuter, mInner)
+
+      gGroup.add(new THREE.Mesh(gateGeo, mOuter), new THREE.Mesh(gateInnerGeo, mInner))
+      worldGroup.add(gGroup)
+      gates.push(gGroup)
+    }
+
+    // Sharply enhanced flanking 3D gimbal & faceted crystal sculptures
+    const shellGeo = new THREE.OctahedronGeometry(1.05, 0)
+    const shellEdges = new THREE.EdgesGeometry(shellGeo)
+    const crystalGeo = new THREE.IcosahedronGeometry(0.56, 0)
+    const crystalEdges = new THREE.EdgesGeometry(crystalGeo)
+    const ringGeo = new THREE.TorusGeometry(1.22, 0.016, 10, 56)
 
     interface Assembly {
       group: THREE.Group
       ringA: THREE.Mesh
       ringB: THREE.Mesh
-      core: THREE.LineSegments
+      crystalSolid: THREE.Mesh
+      coreWire: THREE.LineSegments
       shell: THREE.LineSegments
       matA: THREE.LineBasicMaterial
       matB: THREE.LineBasicMaterial
+      solidMat: THREE.MeshBasicMaterial
       ringMatA: THREE.MeshBasicMaterial
       ringMatB: THREE.MeshBasicMaterial
       baseY: number
@@ -100,12 +127,12 @@ export function FlowingBackground() {
 
     const assemblies: Assembly[] = []
     const placements: { x: number; y: number; z: number; s: number; side: -1 | 1 }[] = [
-      { x: -8.2, y: 1.5, z: -3, s: 1.05, side: -1 },
-      { x: 8.2, y: -1.1, z: -9, s: 1.2, side: 1 },
-      { x: -8.2, y: 0.2, z: -15, s: 1.35, side: -1 },
-      { x: 8.2, y: 2.0, z: -21, s: 1.25, side: 1 },
-      { x: -8.2, y: -0.9, z: -27, s: 1.4, side: -1 },
-      { x: 8.2, y: 1.0, z: -33, s: 1.3, side: 1 },
+      { x: -8.0, y: 1.4, z: -3, s: 1.05, side: -1 },
+      { x: 8.0, y: -1.0, z: -9, s: 1.18, side: 1 },
+      { x: -8.0, y: 0.3, z: -15, s: 1.3, side: -1 },
+      { x: 8.0, y: 1.8, z: -21, s: 1.22, side: 1 },
+      { x: -8.0, y: -0.8, z: -27, s: 1.35, side: -1 },
+      { x: 8.0, y: 0.9, z: -33, s: 1.26, side: 1 },
     ]
 
     placements.forEach((p, i) => {
@@ -113,28 +140,36 @@ export function FlowingBackground() {
       group.position.set(p.x, p.y, p.z)
       group.scale.setScalar(p.s)
 
-      const matA = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.28 })
-      const matB = new THREE.LineBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.34 })
-      const ringMatA = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.22 })
-      const ringMatB = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.18 })
+      const matA = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.32 })
+      const matB = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+      const solidMat = new THREE.MeshBasicMaterial({
+        color: 0x8b5cf6,
+        transparent: true,
+        opacity: 0.12,
+      })
+      const ringMatA = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.24 })
+      const ringMatB = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.2 })
 
-      const shell = new THREE.LineSegments(cubeEdges, matA)
-      const core = new THREE.LineSegments(innerOctaEdges, matB)
+      const shell = new THREE.LineSegments(shellEdges, matA)
+      const crystalSolid = new THREE.Mesh(crystalGeo, solidMat)
+      const coreWire = new THREE.LineSegments(crystalEdges, matB)
       const ringA = new THREE.Mesh(ringGeo, ringMatA)
       const ringB = new THREE.Mesh(ringGeo, ringMatB)
       ringA.rotation.x = Math.PI / 3
       ringB.rotation.y = Math.PI / 3
 
-      group.add(shell, core, ringA, ringB)
+      group.add(shell, crystalSolid, coreWire, ringA, ringB)
       worldGroup.add(group)
       assemblies.push({
         group,
         ringA,
         ringB,
-        core,
+        crystalSolid,
+        coreWire,
         shell,
         matA,
         matB,
+        solidMat,
         ringMatA,
         ringMatB,
         baseY: p.y,
@@ -143,24 +178,38 @@ export function FlowingBackground() {
       })
     })
 
-    // Depth survey particles down the corridor
-    const ptCount = 150
-    const ptGeo = new THREE.BufferGeometry()
-    const ptPositions = new Float32Array(ptCount * 3)
-    for (let i = 0; i < ptCount; i++) {
-      ptPositions[i * 3] = (Math.random() - 0.5) * 34
-      ptPositions[i * 3 + 1] = (Math.random() - 0.5) * 14
-      ptPositions[i * 3 + 2] = 6 - Math.random() * 44
+    // 7. Hyperspace Tunnel: 220 cylindrical warp streaks that elongate with scroll velocity
+    const streakCount = 220
+    const streakSeeds = new Float32Array(streakCount * 3)
+    const streakVerts = new Float32Array(streakCount * 2 * 3)
+    for (let i = 0; i < streakCount; i++) {
+      const r = 2.4 + Math.random() * 14
+      const theta = Math.random() * Math.PI * 2
+      const x = Math.cos(theta) * r
+      const y = Math.sin(theta) * r * 0.65
+      const z = 12 - Math.random() * 60
+      streakSeeds[i * 3] = x
+      streakSeeds[i * 3 + 1] = y
+      streakSeeds[i * 3 + 2] = z
+
+      const b = i * 6
+      streakVerts[b] = x
+      streakVerts[b + 1] = y
+      streakVerts[b + 2] = z
+      streakVerts[b + 3] = x
+      streakVerts[b + 4] = y
+      streakVerts[b + 5] = z - 0.14
     }
-    ptGeo.setAttribute('position', new THREE.BufferAttribute(ptPositions, 3))
-    const ptMat = new THREE.PointsMaterial({
-      size: 0.085,
+    const streakGeo = new THREE.BufferGeometry()
+    const streakAttr = new THREE.BufferAttribute(streakVerts, 3)
+    streakGeo.setAttribute('position', streakAttr)
+    const streakMat = new THREE.LineBasicMaterial({
       color: 0x00f0ff,
       transparent: true,
       opacity: 0.34,
     })
-    const points = new THREE.Points(ptGeo, ptMat)
-    worldGroup.add(points)
+    const hyperspaceStreaks = new THREE.LineSegments(streakGeo, streakMat)
+    worldGroup.add(hyperspaceStreaks)
 
     let targetMouseX = 0
     let targetMouseY = 0
@@ -168,6 +217,8 @@ export function FlowingBackground() {
     let smoothMouseY = 0
     let targetScroll = 0
     let smoothScroll = 0
+    let prevScrollY = window.scrollY
+    let warpEnergy = 0
 
     const onPointerMove = (e: PointerEvent) => {
       targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2
@@ -175,8 +226,13 @@ export function FlowingBackground() {
     }
 
     const onScroll = () => {
+      const y = window.scrollY
+      const dy = Math.abs(y - prevScrollY)
+      prevScrollY = y
+      warpEnergy = Math.min(1, warpEnergy + dy * 0.0045)
+
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      targetScroll = window.scrollY / maxScroll
+      targetScroll = y / maxScroll
     }
 
     window.addEventListener('pointermove', onPointerMove, { passive: true })
@@ -203,27 +259,31 @@ export function FlowingBackground() {
         if ('color' in m && m.color instanceof THREE.Color) {
           m.color.setHex(idx === 0 ? c1 : light ? 0x94a3b8 : 0x334155)
         }
-        m.opacity = light ? (idx === 0 ? 0.16 : 0.11) : idx === 0 ? 0.19 : 0.1
+        m.opacity = light ? (idx === 0 ? 0.15 : 0.1) : idx === 0 ? 0.17 : 0.09
       })
       roofMats.forEach((m, idx) => {
         if ('color' in m && m.color instanceof THREE.Color) {
           m.color.setHex(idx === 0 ? c2 : light ? 0xcbd5e1 : 0x1e293b)
         }
-        m.opacity = light ? 0.08 : 0.09
+        m.opacity = light ? 0.07 : 0.08
       })
 
-      pillarMat.color.setHex(c1)
-      pillarMat.opacity = light ? 0.12 : 0.11
-      ptMat.color.setHex(c1)
-      ptMat.opacity = light ? 0.24 : 0.36
+      gateMats.forEach((m, idx) => {
+        m.color.setHex(idx % 2 === 0 ? c1 : c2)
+        m.opacity = (light ? 0.11 : 0.14) + warpEnergy * 0.12
+      })
+
+      streakMat.color.setHex(c1)
+      streakMat.opacity = (light ? 0.24 : 0.34) + warpEnergy * 0.42
 
       assemblies.forEach((a) => {
         a.matA.color.setHex(c1)
-        a.matB.color.setHex(c2)
+        a.solidMat.color.setHex(c2)
         a.ringMatA.color.setHex(c1)
         a.ringMatB.color.setHex(c2)
-        a.matA.opacity = light ? 0.25 : 0.28
-        a.matB.opacity = light ? 0.28 : 0.34
+        a.matA.opacity = light ? 0.28 : 0.34
+        a.matB.opacity = light ? 0.24 : 0.42
+        a.solidMat.opacity = light ? 0.08 : 0.13
       })
 
       renderer!.render(scene, camera)
@@ -238,26 +298,57 @@ export function FlowingBackground() {
         smoothMouseX += (targetMouseX - smoothMouseX) * 0.05
         smoothMouseY += (targetMouseY - smoothMouseY) * 0.05
         smoothScroll += (targetScroll - smoothScroll) * 0.075
+        warpEnergy *= 0.91
 
-        // Fly camera smoothly down the calibrated 3D Z corridor on scroll
-        const camZ = 10 - smoothScroll * 22
-        camera.position.x = smoothMouseX * 1.15
-        camera.position.y = 1.2 - smoothMouseY * 0.65 - smoothScroll * 0.6
+        // Dynamic FOV dilation during hyperspace scroll bursts
+        const targetFov = 46 + warpEnergy * 13
+        if (Math.abs(camera.fov - targetFov) > 0.05) {
+          camera.fov += (targetFov - camera.fov) * 0.16
+          camera.updateProjectionMatrix()
+        }
+
+        // Fly camera smoothly through octagonal 3D portal gates along -Z
+        const camZ = 10 - smoothScroll * 32
+        camera.position.x = smoothMouseX * 1.1
+        camera.position.y = 0.85 - smoothMouseY * 0.55 - smoothScroll * 0.35
         camera.position.z = camZ
-        camera.lookAt(smoothMouseX * 0.25, -smoothScroll * 0.4, camZ - 14)
+        camera.lookAt(smoothMouseX * 0.25, 0.4 - smoothScroll * 0.25, camZ - 16)
 
-        // Precision synchronized rotation driven cleanly by both time & scroll phase
-        const scrollAngle = smoothScroll * Math.PI * 2.5
+        // Update Hyperspace Tunnel streak lengths & Z-wrapping
+        const streakLen = 0.14 + warpEnergy * 4.4
+        const arr = streakAttr.array as Float32Array
+        for (let i = 0; i < streakCount; i++) {
+          const sx = streakSeeds[i * 3]
+          const sy = streakSeeds[i * 3 + 1]
+          let sz = streakSeeds[i * 3 + 2] + t * 1.6
+          // Keep streaks distributed around the moving camera corridor
+          const rel = ((sz - (camZ - 46)) % 56 + 56) % 56
+          sz = camZ - 46 + rel
+          const b = i * 6
+          arr[b] = sx
+          arr[b + 1] = sy
+          arr[b + 2] = sz
+          arr[b + 3] = sx
+          arr[b + 4] = sy
+          arr[b + 5] = sz - streakLen
+        }
+        streakAttr.needsUpdate = true
+
+        const scrollAngle = smoothScroll * Math.PI * 3
+        gates.forEach((g, idx) => {
+          g.rotation.z = (idx % 2 === 0 ? 1 : -1) * (t * 0.08 + scrollAngle * 0.18) + (idx % 2) * (Math.PI / 8)
+        })
+
         assemblies.forEach((a) => {
-          a.group.position.y = a.baseY + Math.sin(t * 1.2 + a.phase) * 0.25
+          a.group.position.y = a.baseY + Math.sin(t * 1.2 + a.phase) * 0.22
           a.shell.rotation.y = a.side * (t * 0.32 + scrollAngle * 0.45) + a.phase
           a.shell.rotation.x = t * 0.18 + scrollAngle * 0.25
-          a.core.rotation.y = -a.side * (t * 0.5 + scrollAngle * 0.65)
-          a.core.rotation.z = t * 0.24
+          a.crystalSolid.rotation.y = -a.side * (t * 0.55 + scrollAngle * 0.65)
+          a.crystalSolid.rotation.z = t * 0.26
+          a.coreWire.rotation.copy(a.crystalSolid.rotation)
           a.ringA.rotation.z = scrollAngle * 0.8 + t * 0.4
           a.ringB.rotation.x = -scrollAngle * 0.6 - t * 0.3
         })
-        points.rotation.y = smoothMouseX * 0.06 + smoothScroll * 0.22
 
         syncColorsAndRender()
       }
@@ -269,16 +360,20 @@ export function FlowingBackground() {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
-      cubeEdges.dispose()
-      innerOctaEdges.dispose()
+      gateGeo.dispose()
+      gateInnerGeo.dispose()
+      gateMats.forEach((m) => m.dispose())
+      shellGeo.dispose()
+      shellEdges.dispose()
+      crystalGeo.dispose()
+      crystalEdges.dispose()
       ringGeo.dispose()
-      pillarGeo.dispose()
-      pillarMat.dispose()
-      ptGeo.dispose()
-      ptMat.dispose()
+      streakGeo.dispose()
+      streakMat.dispose()
       assemblies.forEach((a) => {
         a.matA.dispose()
         a.matB.dispose()
+        a.solidMat.dispose()
         a.ringMatA.dispose()
         a.ringMatB.dispose()
       })
@@ -293,28 +388,28 @@ export function FlowingBackground() {
     switch (colorScheme) {
       case 'solar':
         return {
-          node1: isLight ? 'bg-amber-400/[0.15]' : 'bg-amber-500/[0.11]',
-          node2: isLight ? 'bg-rose-400/[0.13]' : 'bg-rose-600/[0.09]',
-          node3: isLight ? 'bg-orange-300/[0.14]' : 'bg-orange-500/[0.09]',
+          node1: isLight ? 'bg-amber-400/[0.14]' : 'bg-amber-500/[0.10]',
+          node2: isLight ? 'bg-rose-400/[0.12]' : 'bg-rose-600/[0.08]',
+          node3: isLight ? 'bg-orange-300/[0.13]' : 'bg-orange-500/[0.08]',
         }
       case 'aurora':
         return {
-          node1: isLight ? 'bg-emerald-400/[0.15]' : 'bg-emerald-500/[0.11]',
-          node2: isLight ? 'bg-cyan-400/[0.15]' : 'bg-cyan-500/[0.11]',
-          node3: isLight ? 'bg-teal-300/[0.13]' : 'bg-teal-500/[0.09]',
+          node1: isLight ? 'bg-emerald-400/[0.14]' : 'bg-emerald-500/[0.10]',
+          node2: isLight ? 'bg-cyan-400/[0.14]' : 'bg-cyan-500/[0.10]',
+          node3: isLight ? 'bg-teal-300/[0.12]' : 'bg-teal-500/[0.08]',
         }
       case 'violet':
         return {
-          node1: isLight ? 'bg-purple-400/[0.15]' : 'bg-purple-600/[0.11]',
-          node2: isLight ? 'bg-pink-400/[0.13]' : 'bg-pink-600/[0.09]',
-          node3: isLight ? 'bg-indigo-300/[0.13]' : 'bg-indigo-500/[0.09]',
+          node1: isLight ? 'bg-purple-400/[0.14]' : 'bg-purple-600/[0.10]',
+          node2: isLight ? 'bg-pink-400/[0.12]' : 'bg-pink-600/[0.08]',
+          node3: isLight ? 'bg-indigo-300/[0.12]' : 'bg-indigo-500/[0.08]',
         }
       case 'chromatic':
       default:
         return {
-          node1: isLight ? 'bg-cyan-400/[0.15]' : 'bg-cyan-500/[0.10]',
-          node2: isLight ? 'bg-indigo-400/[0.13]' : 'bg-indigo-600/[0.11]',
-          node3: isLight ? 'bg-emerald-400/[0.13]' : 'bg-emerald-500/[0.08]',
+          node1: isLight ? 'bg-cyan-400/[0.14]' : 'bg-cyan-500/[0.09]',
+          node2: isLight ? 'bg-indigo-400/[0.12]' : 'bg-indigo-600/[0.10]',
+          node3: isLight ? 'bg-emerald-400/[0.12]' : 'bg-emerald-500/[0.07]',
         }
     }
   }
@@ -323,7 +418,7 @@ export function FlowingBackground() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none transition-colors duration-700"
+      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden transition-colors duration-700"
       aria-hidden="true"
     >
       <div
@@ -340,7 +435,7 @@ export function FlowingBackground() {
 
       <div
         className={`absolute inset-0 transition-colors duration-700 ${
-          isLight ? 'bg-slate-50/40' : 'bg-[#06080e]/30'
+          isLight ? 'bg-slate-50/42' : 'bg-[#06080e]/32'
         }`}
       />
     </div>

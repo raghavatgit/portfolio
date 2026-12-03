@@ -55,6 +55,9 @@ function SkillGraphCanvas() {
   const lightRef = useRef(light)
   lightRef.current = light
   const [info, setInfo] = useState<{ title: string; line: string } | null>(null)
+  const [spinning, setSpinning] = useState(true)
+  const spinEnabledRef = useRef(true)
+  spinEnabledRef.current = spinning
 
   useEffect(() => {
     const wrapEl = wrap.current
@@ -286,7 +289,7 @@ function SkillGraphCanvas() {
       const h = size.h
       const L = lightRef.current
 
-      if (!orbiting && !hover && !dragNode) {
+      if (!orbiting && !hover && !dragNode && spinEnabledRef.current) {
         yaw += spinY
         spinY += (0.0022 - spinY) * 0.03
       } else if (!orbiting) {
@@ -477,17 +480,26 @@ function SkillGraphCanvas() {
       <div ref={wrap} className="relative h-[530px] w-full cursor-grab border-y border-slate-200 active:cursor-grabbing dark:border-white/[0.08]">
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
       </div>
-      <div className="mt-3 flex min-h-[2.5rem] flex-col justify-between gap-1 font-mono text-[11px] text-slate-500 dark:text-slate-400 sm:flex-row">
-        <span className="text-slate-800 dark:text-slate-200">
+      <div className="mt-3 flex min-h-[2rem] items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+        <span className="truncate text-slate-800 dark:text-slate-200">
           {info ? (
             <>
               {info.title} <span className="text-slate-400">/</span> {info.line}
             </>
           ) : (
-            'Drag empty space to spin in 3D, or hover any point to trace connections.'
+            'Drag: 3D orbit · Hover: trace'
           )}
         </span>
-        <span>{WORKS.length} projects / {SKILLS.length} skills</span>
+        <div className="flex shrink-0 items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setSpinning((s) => !s)}
+            className="border-b border-slate-300 pb-0.5 text-slate-700 transition-colors hover:border-cyan-500 hover:text-cyan-600 dark:border-white/20 dark:text-slate-300 dark:hover:text-cyan-300"
+          >
+            {spinning ? 'Pause' : 'Orbit'}
+          </button>
+          <span>{WORKS.length} / {SKILLS.length}</span>
+        </div>
       </div>
     </div>
   )
@@ -502,20 +514,19 @@ export function SkillGraph() {
   return (
     <SpatialSection id="stack" index="03 / 05">
       <SectionHeader
-        eyebrow="Tools & tech"
-        lead="Skills in"
-        accent="3D Orbit"
+        eyebrow="03 / Stack"
+        lead="3D"
+        accent="Constellation"
         accentClass="text-flow-aurora"
-        note="spin & explore"
-        right={<span>{pulse ? `${pulse.repos} public repos` : '19 public repos'}</span>}
+        right={<span>{pulse ? `${pulse.repos} repos` : '19 repos'}</span>}
       />
 
       {/* Code languages bar from public GitHub repos */}
-      <div className="mb-14">
+      <div className="mb-12">
         <div className="mb-3 flex items-baseline justify-between font-mono text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">
-          <span>Code split across GitHub</span>
+          <span>Languages</span>
           <span className="normal-case tracking-normal text-slate-800 dark:text-slate-200">
-            {active ? `${active.name} (${active.pct}% of code)` : 'Hover any color bar to see % share'}
+            {active ? `${active.name} · ${active.pct}%` : 'Hover bar'}
           </span>
         </div>
         <div className="perspective-stage">
