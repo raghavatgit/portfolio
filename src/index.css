@@ -69,11 +69,49 @@
     --glass-bg: rgba(255, 255, 255, 0.88);
   }
 
+  html {
+    scroll-padding-top: calc(5.5rem + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  }
+
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-wrap: break-word;
     transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  img, video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  :root {
+    --target-size: 24px;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --target-size: 44px;
+    }
+  }
+
+  :where(button, [role="button"], nav a) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
   }
 
   code, pre, .font-mono {

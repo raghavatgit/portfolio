@@ -561,7 +561,7 @@ function MeshSim({ pal }: { pal: PaletteRef }) {
 
   return (
     <div>
-      <div ref={wrap} className="relative h-[390px] w-full cursor-grab active:cursor-grabbing">
+      <div ref={wrap} className="relative h-[clamp(270px,45dvh,400px)] w-full cursor-grab active:cursor-grabbing">
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
       </div>
       <Controls
@@ -864,7 +864,7 @@ function InertialSim({ pal }: { pal: PaletteRef }) {
 
   return (
     <div>
-      <div ref={wrap} className="relative h-[390px] w-full cursor-grab active:cursor-grabbing">
+      <div ref={wrap} className="relative h-[clamp(270px,45dvh,400px)] w-full cursor-grab active:cursor-grabbing">
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
       </div>
       <Controls
@@ -1008,7 +1008,7 @@ function Controls({ readout, hint, children }: { readout: string; hint: string; 
     <div className="border-t border-slate-200 px-5 py-4 dark:border-white/[0.1]">
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3">{children}</div>
       <div className="mt-3 flex flex-col gap-1 font-mono text-[11px] text-slate-500 dark:text-slate-400 sm:flex-row sm:justify-between">
-        <span className="whitespace-pre text-slate-800 dark:text-slate-200">{readout}</span>
+        <span className="whitespace-pre-wrap break-words text-slate-800 dark:text-slate-200">{readout}</span>
         <span>{hint}</span>
       </div>
     </div>

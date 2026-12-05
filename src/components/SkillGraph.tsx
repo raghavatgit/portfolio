@@ -477,7 +477,7 @@ function SkillGraphCanvas() {
 
   return (
     <div>
-      <div ref={wrap} className="relative h-[530px] w-full cursor-grab border-y border-slate-200 active:cursor-grabbing dark:border-white/[0.08]">
+      <div ref={wrap} className="relative h-[clamp(340px,54dvh,540px)] w-full cursor-grab border-y border-slate-200 active:cursor-grabbing dark:border-white/[0.08]">
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
       </div>
       <div className="mt-3 flex min-h-[2rem] items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">

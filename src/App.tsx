@@ -20,7 +20,7 @@ export function App() {
     <ThemeProvider>
       <MascotProvider>
         <SmoothScroll>
-          <div className="relative min-h-screen overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-500 selection:bg-cyan-500/25">
+          <div className="relative min-h-[100dvh] bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-500 selection:bg-cyan-500/25">
             <FlowingBackground />
             <div className="pointer-events-none fixed inset-0 z-30 grain-overlay" aria-hidden="true" />
 

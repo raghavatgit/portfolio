@@ -289,10 +289,14 @@ export function MascotCompanion() {
           animate={{ opacity: 1, scaleX: 1, scaleY: 1, y: 0, x: 0 }}
           exit={{ opacity: 0, scaleX: 0.18, scaleY: 0.06, y: -60, x: -24 }}
           transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-          style={{ transformOrigin: 'bottom right' }}
+          style={{
+            transformOrigin: 'bottom right',
+            bottom: 'max(1.25rem, env(safe-area-inset-bottom, 0px))',
+            right: 'max(1.25rem, env(safe-area-inset-right, 0px))',
+          }}
           onMouseEnter={() => setShowControls(true)}
           onMouseLeave={() => setShowControls(false)}
-          className="pointer-events-auto fixed bottom-5 right-5 z-50 flex select-none flex-col items-end gap-2"
+          className="pointer-events-auto fixed z-50 flex select-none flex-col items-end gap-2"
         >
           <motion.div
             key={bubbleText}

@@ -47,7 +47,7 @@ export function ContactSection() {
           {copied === 'email' ? 'Copied' : 'Copy email'}
         </span>
         <span className="flex flex-wrap items-center gap-4">
-          <span className="font-display text-3xl font-extrabold tracking-tight text-flow-chromatic sm:text-5xl lg:text-6xl">
+          <span className="font-display text-[clamp(1.35rem,0.8rem+2.8vw,3.5rem)] font-extrabold tracking-tight text-flow-chromatic break-all sm:break-normal">
             {PROFILE.email}
           </span>
           {copied === 'email' ? (

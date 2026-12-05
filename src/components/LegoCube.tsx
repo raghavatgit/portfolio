@@ -88,7 +88,8 @@ export function LegoCube() {
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100)
-    camera.position.set(4.5, 3.8, 4.5)
+    const initDist = width < 420 ? 5.2 : 4.5
+    camera.position.set(initDist, 3.8, initDist)
     camera.lookAt(0, 0, 0)
 
     let renderer: THREE.WebGLRenderer
@@ -768,6 +769,9 @@ export function LegoCube() {
       if (!container) return
       const newW = container.clientWidth || 500
       const newH = container.clientHeight || 520
+      const camDist = newW < 420 ? 5.2 : 4.5
+      camera.position.x = camDist
+      camera.position.z = camDist
       camera.aspect = newW / newH
       camera.updateProjectionMatrix()
       renderer.setSize(newW, newH)
@@ -817,7 +821,7 @@ export function LegoCube() {
   }, [])
 
   return (
-    <div className="relative flex h-[520px] w-full select-none items-center justify-center overflow-hidden sm:h-[580px]">
+    <div className="relative flex h-[clamp(320px,52dvh,560px)] w-full select-none items-center justify-center overflow-hidden">
       <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 border-l border-t border-slate-300 dark:border-white/20" />
       <span aria-hidden="true" className="pointer-events-none absolute right-2 top-2 h-3.5 w-3.5 border-r border-t border-slate-300 dark:border-white/20" />
       <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 h-3.5 w-3.5 border-b border-l border-slate-300 dark:border-white/20" />

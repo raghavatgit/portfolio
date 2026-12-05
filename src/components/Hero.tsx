@@ -45,7 +45,7 @@ export function Hero() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="perspective-stage relative mx-auto flex min-h-[92vh] max-w-7xl items-center overflow-hidden px-4 pb-16 pt-24 sm:px-8 lg:pr-20 xl:px-8"
+      className="perspective-stage relative mx-auto flex min-h-[92dvh] max-w-7xl items-center overflow-x-clip px-4 pb-12 pt-24 sm:px-8 sm:pb-16 lg:pr-20 xl:px-8"
     >
       <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <motion.div
@@ -77,7 +77,7 @@ export function Hero() {
             animate={reduce ? undefined : { clipPath: 'inset(0 0 0% 0)', y: 0, opacity: 1 }}
             transition={{ duration: 0.78, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             style={reduce ? undefined : { z: 28, rotateX: textRotX }}
-            className="mb-8 text-4xl font-extrabold leading-[1.04] tracking-tight text-slate-900 transition-colors dark:text-white sm:text-5xl lg:text-[64px]"
+            className="mb-8 text-[clamp(2.25rem,1.4rem+3.8vw,4rem)] font-extrabold leading-[1.04] tracking-tight text-slate-900 transition-colors dark:text-white"
           >
             Engineering{' '}
             <span className="inline-block pr-1 font-serif text-[1.12em] font-normal italic tracking-normal text-flow-chromatic">

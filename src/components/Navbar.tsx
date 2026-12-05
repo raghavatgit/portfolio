@@ -25,10 +25,17 @@ export function Navbar() {
 
   return (
     <header
+      style={{
+        paddingTop: scrolled
+          ? 'max(0.75rem, env(safe-area-inset-top, 0px))'
+          : 'max(1.25rem, env(safe-area-inset-top, 0px))',
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
         scrolled
-          ? 'bg-white/85 dark:bg-[#06080e]/90 backdrop-blur-2xl py-3 border-b border-black/[0.06] dark:border-white/[0.08] shadow-lg shadow-black/[0.03] dark:shadow-2xl dark:shadow-black/80'
-          : 'bg-transparent py-5 border-b border-black/[0.03] dark:border-white/[0.04]'
+          ? 'bg-white/85 dark:bg-[#06080e]/90 backdrop-blur-2xl pb-3 border-b border-black/[0.06] dark:border-white/[0.08] shadow-lg shadow-black/[0.03] dark:shadow-2xl dark:shadow-black/80'
+          : 'bg-transparent pb-5 border-b border-black/[0.03] dark:border-white/[0.04]'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:pr-20 xl:px-8 flex items-center justify-between">
@@ -171,7 +178,7 @@ export function Navbar() {
             title="GitHub: @raghavatgit"
           >
             <GithubIcon className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform" />
-            <span className="text-[11px] tracking-wide">
+            <span className="hidden sm:inline text-[11px] tracking-wide">
               github<span className="text-cyan-600 dark:text-cyan-400">/</span>raghavatgit
             </span>
           </a>

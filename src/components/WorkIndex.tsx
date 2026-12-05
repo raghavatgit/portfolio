@@ -271,7 +271,8 @@ function CylinderCarousel({
   const ringRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const syncRadius = () => setRadius(window.innerWidth < 640 ? 255 : 395)
+    const syncRadius = () =>
+      setRadius(window.innerWidth < 420 ? 215 : window.innerWidth < 640 ? 255 : 395)
     syncRadius()
     window.addEventListener('resize', syncRadius)
     return () => window.removeEventListener('resize', syncRadius)
@@ -350,7 +351,7 @@ function CylinderCarousel({
         }}
       >
         <div className="preserve-3d absolute inset-0 flex items-center justify-center">
-          <div ref={ringRef} className="preserve-3d relative h-[156px] w-[236px] sm:h-[172px] sm:w-[258px]">
+          <div ref={ringRef} className="preserve-3d relative h-[138px] w-[206px] sm:h-[172px] sm:w-[258px]">
             {WORKS.map((w, i) => {
               const theta = i * (360 / WORKS.length)
               const isFlipped = flippedId === w.id
