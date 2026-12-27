@@ -1,0 +1,146 @@
+@font-face { font-family: 'Climate Crisis'; src: url('@fontsource-variable/climate-crisis/files/climate-crisis-latin-year-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Google Sans Flex'; src: url('@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2') format('woff2'); font-weight: 1 1000; font-display: swap; }
+@property --year { syntax: '<number>'; inherits: true; initial-value: 1979; }
+
+:root {
+  --fluid: #0c0e11; --paper: #f7f7f5;
+  --a: #ee4a1e; --b: #f5b82e; --c: #dce2e5; --d: #12161b; --pop: #ff5a2b;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px;
+  --edge: clamp(20px, 4.4vw, 72px);
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--a); -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { font: 500 clamp(1rem, .94rem + .28vw, 1.19rem)/1.5 'Google Sans Flex', system-ui, sans-serif; color: var(--fluid); overflow-x: clip; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; opacity: 0; transition: opacity .5s; touch-action: pan-y; }
+.ready #stage { opacity: 1; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 8px; }
+::selection { background: var(--fluid); color: var(--paper); }
+.skip { position: fixed; left: var(--s4); top: -80px; z-index: 30; padding: var(--s3) var(--s4); background: var(--fluid); color: var(--paper); border-radius: 12px; }
+.skip:focus { top: var(--s4); }
+
+/* chapters */
+.ch { --ink: var(--fluid); --fill: var(--paper); --on: var(--paper); position: relative; height: 190svh; color: var(--ink); }
+.ch.last { height: 100svh; }
+.in { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--s4);
+  padding: 96px var(--edge) clamp(28px, 6vh, 72px); pointer-events: none; transition: opacity .25s; }
+.in > * { pointer-events: auto; max-width: min(37rem, 42vw); }
+.hero .in > * { max-width: 37rem; }
+.in > p, .in > h2 { pointer-events: none; }
+.in > p a, .in > p button { pointer-events: auto; }
+.right .in { align-items: flex-end; padding-right: calc(var(--edge) + 76px); }
+.right .in > * { width: min(37rem, 40vw); }
+.in { opacity: var(--seen, 1); }
+.jumping .in, .indexing .in { opacity: 0; }
+h1, h2 { font: 400 clamp(2.4rem, 5.3vw, 6.6rem)/.98 'Climate Crisis', 'Arial Black', sans-serif; font-variation-settings: 'YEAR' var(--year); letter-spacing: .008em; text-wrap: balance; }
+h2.long { font-size: clamp(2.2rem, 5vw, 6.2rem); }
+.right h2 { font-size: clamp(2.4rem, 4.7vw, 5.8rem); }
+.in > h2 { max-width: 12em; margin-bottom: var(--s2); }
+.right .in > h2 { max-width: 37rem; }
+.lead { font-size: clamp(1.13rem, 1rem + .55vw, 1.5rem); line-height: 1.38; font-weight: 560; text-wrap: pretty; }
+.hint { font-weight: 640; }
+.hint::before { content: ''; display: inline-block; width: .62em; height: .62em; margin-right: .55em; border-radius: 50% 50% 50% 8%; rotate: 135deg; background: currentColor; }
+.made { font-size: .95rem; opacity: .82; }
+.status { min-height: 1.5em; font-weight: 700; }
+.status:empty { display: none; }
+.links { display: flex; flex-wrap: wrap; gap: var(--s2); padding-top: var(--s2); }
+.ready .hidden-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero .lead { max-width: 33rem; }
+
+/* liquid buttons: a drop grows from where the pointer came in */
+.btn, .drop { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--ground, var(--paper)); font-weight: 680; font-size: 1rem; line-height: 1; text-decoration: none; cursor: pointer; transition: border-radius .5s var(--out), scale .15s, color .2s; }
+.btn::before, .drop::before { content: ''; position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 100%); width: 0; aspect-ratio: 1; translate: -50% -50%; border-radius: 44% 56% 52% 48% / 55% 44% 56% 45%; background: var(--fill); transition: width .55s var(--out), rotate .7s var(--out); }
+.btn:active, .drop:active { scale: .97; }
+.btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.quiet::before { background: var(--ink); }
+.btn[aria-pressed='false'] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn[aria-pressed='false']::before { background: var(--ink); }
+@media (hover: hover) {
+  .btn:hover, .drop:hover { border-radius: 16px 24px 18px 26px; }
+  .btn:hover::before, .drop:hover::before { width: 250%; rotate: 60deg; }
+  .btn:hover { color: var(--onfill); }
+  .btn.quiet:hover, .btn[aria-pressed='false']:hover { color: var(--ground); }
+}
+.pick { display: grid; grid-template-columns: repeat(2, minmax(0, 11rem)); gap: var(--s2); }
+
+/* range */
+.field { display: grid; gap: var(--s2); width: min(24rem, 100%); font-weight: 680; }
+input[type=range] { appearance: none; width: 100%; height: 48px; background: transparent; cursor: grab; }
+input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 9px; background: linear-gradient(90deg, var(--ink) var(--v, 55%), color-mix(in srgb, var(--ink) 22%, transparent) var(--v, 55%)); }
+input[type=range]::-moz-range-track { height: 14px; border-radius: 9px; background: linear-gradient(90deg, var(--ink) var(--v, 55%), color-mix(in srgb, var(--ink) 22%, transparent) var(--v, 55%)); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -10px; border-radius: 50% 50% 50% 12%; rotate: 135deg; background: var(--ink); transition: scale .3s var(--out); }
+input[type=range]::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--ink); }
+input[type=range]:active::-webkit-slider-thumb { scale: 1.2; }
+
+/* contact */
+.mail { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(1.18rem, 2.3vw, 2.2rem); font-weight: 720; overflow-wrap: anywhere; }
+.else { display: flex; flex-wrap: wrap; gap: 0 var(--s6); padding: 0; list-style: none; }
+.else a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; }
+
+/* top bar */
+.bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: clamp(14px, 2.2vh, 24px) var(--edge); pointer-events: none; }
+.bar > *, .bar .tools > * { pointer-events: auto; }
+.tools { display: flex; gap: var(--s2); }
+.mark, .drop { --ground: var(--paper); --fill: var(--pop); background: var(--fluid); color: var(--paper); box-shadow: inset 0 1px 0 #ffffff38, inset 0 -8px 14px -10px #ffffff2e, 0 0 0 1px #ffffff1f; }
+.mark { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px 2px; border-radius: 999px; font: 400 1.02rem/1 'Climate Crisis', sans-serif; text-decoration: none; transition: --year .6s var(--out); font-variation-settings: 'YEAR' var(--year); }
+.mark:hover { --year: 2022; }
+.drop:hover { color: var(--fluid); }
+.drop i { width: 16px; height: 16px; border-radius: 50% 50% 50% 12%; rotate: 135deg; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
+
+/* chapter rail: two drops chase each other, so the marker stretches like liquid */
+.rail { position: fixed; z-index: 9; right: clamp(10px, 1.6vw, 26px); top: 50%; translate: 0 -50%; padding: 10px 0; width: 40px; border-radius: 20px; background: var(--fluid); box-shadow: inset 1px 0 0 #ffffff30, 0 0 0 1px #ffffff1f; }
+.rail .goo { position: absolute; inset: 0; filter: url(#goo); }
+.rail b, .rail s { position: absolute; left: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--paper); opacity: .72; }
+.rail .goo s { opacity: 1; width: 17px; height: 17px; margin: -8.5px; background: var(--paper); transition: top .75s var(--out); }
+.rail .goo s + s { width: 14px; height: 14px; margin: -7px; transition: top .38s var(--out); }
+.rail a { position: relative; display: block; height: 32px; }
+.rail a span { position: absolute; right: 48px; top: 50%; translate: 10px -50%; padding: 9px 14px; border-radius: 999px; background: var(--fluid); color: var(--paper); white-space: nowrap; font-weight: 640; font-size: .95rem; line-height: 1; opacity: 0; pointer-events: none; transition: opacity .15s, translate .3s var(--out); }
+.rail a:hover span, .rail a:focus-visible span { opacity: 1; translate: 0 -50%; }
+
+/* index */
+#index { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: auto; }
+#index::backdrop { background: transparent; }
+.index-in { min-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--s6); padding: 88px var(--edge) var(--s8); }
+#index ol { list-style: none; padding: 0; }
+#index li a { display: block; padding: .07em 0; font: 400 clamp(1.7rem, min(6.1vh, 5vw), 3.7rem)/1 'Climate Crisis', sans-serif; font-variation-settings: 'YEAR' var(--year); text-decoration: none; transition: translate .5s var(--out), --year .5s var(--out); }
+#index ol:has(a:hover) a:not(:hover), #index ol:has(a:focus-visible) a:not(:focus-visible) { --year: 2034; }
+#index li a:hover, #index li a:focus-visible { translate: .4em 0; }
+.index-end { display: flex; gap: var(--s2); }
+@media (min-width: 641px) { .index-end .sound { display: none; } }
+.indexing main, .indexing .rail, .indexing .bar .tools { visibility: hidden; }
+
+/* pages without WebGL still read well */
+.no-gl .ch { height: auto; background: var(--bg); --ink: var(--auto); }
+.no-gl .rail { display: none; }
+.no-gl #index { background: var(--b); color: var(--fluid); }
+.no-gl .in { position: static; height: auto; min-height: 80svh; }
+.no-gl #stage, .no-gl .hint, .no-gl [data-act], .no-gl .field, .no-gl .pick, .no-gl #theme { display: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  .in, .right .in { align-items: flex-start; padding: 84px calc(var(--edge) + 36px) clamp(20px, 4svh, 48px) var(--edge); gap: var(--s3); }
+  .in > *, .right .in > * { width: auto; max-width: 37rem; }
+  h1, h2, h2.long, .right h2 { font-size: clamp(2rem, 9vw, 4.6rem); }
+  #index { background: color-mix(in srgb, var(--under, #111) 84%, transparent); }
+}
+@media (max-width: 640px) {
+  .made { display: none; }
+  .mark { font-size: .82rem; padding: 0 14px 1px; min-height: 44px; }
+  .drop { min-height: 44px; padding: 0 14px; font-size: .92rem; }
+  .bar .sound { display: none; }
+  /* on a phone the dots cover the picture, so All work does this job alone */
+  .rail { display: none; }
+  .in, .right .in { padding-right: var(--edge); }
+  #index li a { font-size: clamp(1rem, 6.1vw, 2.4rem); padding: 0; min-height: 44px; display: flex; align-items: center; }
+  .index-in { gap: var(--s4); }
+  .bar { padding: 12px 14px; gap: var(--s2); }
+  .btn { min-height: 44px; padding: 0 16px; font-size: .95rem; }
+  .lead { font-size: 1.06rem; }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) { .made { display: none; } h1, h2, h2.long, .right h2 { font-size: clamp(1.7rem, 8.5vh, 3.2rem); } .in { gap: var(--s2); padding-top: 68px; padding-bottom: 14px; } .lead { font-size: 1rem; } }
+@media (max-height: 460px) { .hint, h2 br { display: none; } input[type=range] { height: 36px; } h2, h2.long, .right h2 { font-size: 1.45rem; } .rail a { height: calc((100svh - 100px) / 12); } }
+@media (hover: none) { .keys-only { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
