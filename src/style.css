@@ -5,8 +5,15 @@
   --dark:#0c0e11;--paper:#f6f4ee;--sun:#e4502a;
   --out:cubic-bezier(.16,1,.3,1);--in:cubic-bezier(.5,0,.8,.3);--both:cubic-bezier(.6,0,.2,1);
   --drop:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+  --c-in:12px;--c-btn:16px;--c-bar:18px;--c-card:20px;
   --edge:clamp(20px,5.2vw,104px);--dock:max(18px,env(safe-area-inset-bottom));
   color-scheme:light;
+}
+/* Apple's corner: the curve starts early and tightens slowly, so there is no point where straight turns into round.
+   It needs more room than a plain arc for the same softness, hence the larger numbers. Elsewhere, a plain arc that looks as soft. */
+@supports (corner-shape:superellipse(1.7)){
+  :root{--c-in:19px;--c-btn:25px;--c-bar:28px;--c-card:31px}
+  :is(.btn,.round,.logo,.places,.marker,#menu,.peek,.look,.skip),:is(.btn,.round,.logo,.places,.marker,.look)::before,:is(.btn,.round,.logo,.places)::after,:is(#menu li,.look)>:is(a,button),.strip a,.strip a::after,.peek img,.no-gl .in{corner-shape:superellipse(1.7)}
 }
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--dark);scrollbar-width:none;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
@@ -20,7 +27,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 svg .f{fill:currentColor;stroke-width:1.2}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip{position:fixed;z-index:20;top:12px;left:12px;padding:12px 20px;border-radius:99px;background:var(--paper);color:var(--dark);transform:translateY(-80px)}
+.skip{position:fixed;z-index:20;top:12px;left:12px;padding:12px 20px;border-radius:var(--c-btn);background:var(--paper);color:var(--dark);transform:translateY(-80px)}
 .skip:focus{transform:none}
 #stage{position:fixed;inset:0;width:100%;height:100lvh;opacity:0;transition:opacity .9s var(--out)}
 .ready :is(#stage,#album){opacity:1}
@@ -109,7 +116,7 @@ h1{position:relative;line-height:0;width:min(42vw,43rem,74svh)}
 :is(.btn,.round,.logo,.places,.badge)::before{content:'';position:absolute;z-index:-1;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;
   background:linear-gradient(168deg,rgb(var(--rim)/.9),rgb(var(--rim)/.22) 34%,rgb(var(--rim)/.12) 62%,rgb(var(--rim)/.62));mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* the tint lies in the middle and thins out towards the rim, where the picture bends the most */
-:is(.btn,.round,.logo,.places,.badge)::after{content:'';position:absolute;z-index:-2;inset:3.5px;border-radius:inherit;pointer-events:none;filter:blur(3.5px);transition:background-color .3s;
+:is(.btn,.round,.logo,.places,.badge)::after{content:'';position:absolute;z-index:-2;inset:2px;border-radius:inherit;pointer-events:none;filter:blur(2px);transition:background-color .3s;
   background:var(--tint) radial-gradient(circle 4.6rem at var(--gx,50%) var(--gy,0%),rgb(var(--rim)/calc(var(--g)*.3)),transparent)}
 @media (hover:hover){:is(.btn,.round,.logo,.badge):hover{--g:.45}}
 @media (prefers-reduced-transparency:reduce){:is(.btn,.round,.logo,.places,.badge)::after{background-color:var(--ink);inset:0;filter:none}:is(.round,.logo,.places)::after{background-color:var(--dark)}.btn.quiet::after{background-color:var(--on)}.badge::after{background-color:var(--paper)}#menu{background:var(--dark)}}
@@ -118,11 +125,15 @@ h1{position:relative;line-height:0;width:min(42vw,43rem,74svh)}
 /* still pictures have no stage behind them, and nothing that moves: there the browser can soften them itself */
 .pics :is(.btn,.round,.logo,.places,.badge){backdrop-filter:blur(11px) saturate(1.5)}
 
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:50px;min-width:6.2rem;padding:0 1.5rem;border-radius:25px;font-weight:600;font-size:1.0313rem;line-height:1;text-decoration:none;white-space:nowrap;color:var(--on);--tint:color-mix(in srgb,var(--ink) 80%,transparent);transition:--g .45s var(--out),color .2s}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:50px;min-width:6.2rem;padding:0 1.4rem;border-radius:var(--c-btn);font-weight:600;font-size:1.0313rem;line-height:1;text-decoration:none;white-space:nowrap;color:var(--on);--tint:color-mix(in srgb,var(--ink) 80%,transparent);transition:--g .45s var(--out),color .2s}
 .btn.quiet{color:var(--ink);--tint:color-mix(in srgb,var(--on) 70%,transparent)}
 .btn[aria-pressed=true]{color:var(--on);--tint:color-mix(in srgb,var(--ink) 80%,transparent)}
 .no-gl :is(.btn,.round,.logo,.places,.badge)::after{inset:0;filter:none}
 .no-gl .btn.quiet{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 30%,transparent)}
+/* A button does something here; a link goes somewhere else, and looks like one. */
+.link{text-shadow:0 0 3px var(--on),0 0 7px var(--on),0 0 12px var(--on),0 0 20px var(--on);display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:.28em;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);transition:text-decoration-color .2s}
+.link+.link{margin-left:.7rem}
+@media (hover:hover){.link:hover{text-decoration-color:currentColor}}
 .mail{text-underline-offset:.22em;text-decoration-thickness:1.5px;font-weight:600;font-size:clamp(1.1rem,.9rem + 1vw,1.7rem)}
 .else{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem .5rem}
 .else a{display:inline-flex;align-items:center;min-height:44px;padding:0 .75rem;font-weight:600;text-underline-offset:.25em;text-decoration-thickness:1.5px}
@@ -165,7 +176,7 @@ html:not(.ready) .in>*{transition:none!important}
 #streamshield{--shade:34%}#navdrishti{--shade:58%}#aegis-raksha{--shade:46%}#bitverse-agrostat{--shade:50%}#ytm-player{--shade:34%}#clients{--shade:62%}#zenflow{--shade:32%}#notes{--shade:38%}#contact{--shade:46%}
 
 /* The logo opens a small menu, and carries the title of the place you are in */
-.logo{position:fixed;z-index:6;top:max(20px,env(safe-area-inset-top));left:var(--edge);display:flex;align-items:center;height:50px;padding:0 16px;border-radius:25px;color:var(--paper);transition:--g .45s var(--out),opacity .4s}
+.logo{position:fixed;z-index:6;top:max(20px,env(safe-area-inset-top));left:var(--edge);display:flex;align-items:center;height:50px;padding:0 14px;border-radius:var(--c-btn);color:var(--paper);transition:--g .45s var(--out),opacity .4s}
 .mark{flex:none;width:44px;height:42px;margin:0 -3px 0 -5px;overflow:hidden;fill:currentColor;stroke:currentColor;stroke-width:32;stroke-linejoin:round;--n:0}
 .mark circle{stroke:none;fill:color-mix(in srgb,#ffd48c calc(var(--n)*100%),var(--sun))}
 .mark .shade{fill:#000}
@@ -178,19 +189,19 @@ html:not(.ready) .in>*{transition:none!important}
 .indexing .logo{visibility:hidden}
 .no-gl .logo{position:absolute}
 .no-gl .here{display:none}
-#menu{position:fixed;inset:auto;top:calc(max(20px,env(safe-area-inset-top)) + 60px);left:var(--edge);margin:0;padding:8px;border:0;border-radius:31px;background:color-mix(in srgb,var(--dark) 74%,transparent);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 18px 44px -14px rgb(6 8 12/.5),inset 0 0 0 1px rgb(255 255 255/.13),inset 0 1px 1px rgb(255 255 255/.4);color:var(--paper);clip-path:circle(0 at 30px 0);transition:clip-path .3s var(--in),display .3s allow-discrete,overlay .3s allow-discrete}
+#menu{position:fixed;inset:auto;top:calc(max(20px,env(safe-area-inset-top)) + 60px);left:var(--edge);margin:0;padding:8px;border:0;border-radius:var(--c-card);background:color-mix(in srgb,var(--dark) 74%,transparent);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 18px 44px -14px rgb(6 8 12/.5),inset 0 0 0 1px rgb(255 255 255/.13),inset 0 1px 1px rgb(255 255 255/.4);color:var(--paper);clip-path:circle(0 at 30px 0);transition:clip-path .3s var(--in),display .3s allow-discrete,overlay .3s allow-discrete}
 #menu:popover-open{clip-path:circle(150% at 30px 0);transition:clip-path .6s var(--both),display .6s allow-discrete,overlay .6s allow-discrete}
 @starting-style{#menu:popover-open{clip-path:circle(0 at 30px 0)}}
-#menu li :is(a,button){width:100%;display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:23px;font-size:1.0625rem;font-weight:600;text-decoration:none;transition:background-color .15s}
+#menu li :is(a,button){width:100%;display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:var(--c-in);font-size:1.0625rem;font-weight:600;text-decoration:none;transition:background-color .15s}
 #menu li :is(a,button):hover{background:color-mix(in srgb,var(--paper) 13%,transparent)}
 #menu :focus-visible{outline-offset:-3px}
 #menu .look{padding:10px 0 0}
 
 /* A card that says where an outside link goes */
-.peek{position:fixed;inset:auto;margin:0;padding:8px 8px 12px;width:256px;border:0;border-radius:22px;background:var(--dark);color:var(--paper);pointer-events:none;opacity:0;translate:0 8px;transition:opacity .14s,translate .3s var(--out),display .14s allow-discrete,overlay .14s allow-discrete}
+.peek{position:fixed;inset:auto;margin:0;padding:8px 8px 12px;width:256px;border:0;border-radius:var(--c-card);background:var(--dark);color:var(--paper);pointer-events:none;opacity:0;translate:0 8px;transition:opacity .14s,translate .3s var(--out),display .14s allow-discrete,overlay .14s allow-discrete}
 .peek:popover-open{opacity:1;translate:0 0;transition:opacity .22s,translate .45s var(--out),display .2s allow-discrete,overlay .2s allow-discrete}
 @starting-style{.peek:popover-open{opacity:0;translate:0 8px}}
-.peek img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:15px}
+.peek img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--c-in)}
 .peek b,.peek span{display:block;padding:0 8px;line-height:1.35}
 .peek b{margin-top:10px;font-weight:650;overflow:hidden;text-overflow:ellipsis}
 .peek span{font-size:.9375rem;font-weight:450}
@@ -208,22 +219,22 @@ html:not(.gl) .badge,.indexing .badge,.held .badge{display:none}
 /* The bar */
 .dock{position:fixed;z-index:5;left:0;right:0;bottom:var(--dock);display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:none;color:var(--paper)}
 .dock>*{pointer-events:auto}
-.round{position:relative;flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:var(--paper)}
+.round{position:relative;flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:var(--c-bar);color:var(--paper)}
 .round svg{width:24px;height:24px}
-.places{position:relative;height:56px;border-radius:28px;padding:6px;contain:layout;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;overflow:clip;overflow-clip-margin:22px}
+.places{position:relative;height:56px;border-radius:var(--c-bar);padding:6px;contain:layout;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;overflow:clip;overflow-clip-margin:22px}
 .dock.held .places,.places.held{cursor:grabbing}
 .strip{position:relative;height:44px;will-change:transform}
 .strip li{position:absolute;left:0;top:0;height:44px;will-change:transform}
-.marker::before{content:'';position:absolute;inset:0;border-radius:23px;background:linear-gradient(rgb(255 255 255/.96),var(--paper) 40%,#e6e2d8);box-shadow:0 2px 6px -1px rgb(6 8 12/.4),inset 0 -3px 5px -3px rgb(6 8 12/.22);transition:scale .5s var(--drop)}
+.marker::before{content:'';position:absolute;inset:0;border-radius:var(--c-in);background:linear-gradient(rgb(255 255 255/.96),var(--paper) 40%,#e6e2d8);box-shadow:0 2px 6px -1px rgb(6 8 12/.4),inset 0 -3px 5px -3px rgb(6 8 12/.22);transition:scale .5s var(--drop)}
 /* under a finger the marker lifts off the bar, as a drop does */
 .places.held .marker::before{scale:1.05 1.2}
-.strip a{--on:0;display:flex;align-items:center;height:44px;border-radius:22px;text-decoration:none;color:color-mix(in srgb,var(--dark) calc(var(--on)*100%),var(--paper));font-weight:650;font-size:.9688rem;white-space:nowrap;overflow:visible;position:relative}
+.strip a{--on:0;display:flex;align-items:center;height:44px;border-radius:var(--c-in);text-decoration:none;color:color-mix(in srgb,var(--dark) calc(var(--on)*100%),var(--paper));font-weight:650;font-size:.9688rem;white-space:nowrap;overflow:visible;position:relative}
 .strip svg{flex:none;width:24px;height:24px;margin:0 var(--gap,10px);transform-origin:50% 80%}
 .strip .cut{stroke:color-mix(in srgb,var(--paper) calc(var(--on)*100%),var(--dark))}
 .strip span{opacity:clamp(0,calc(var(--on)*2.4 - 1.4),1);clip-path:inset(-4px calc((1 - var(--on))*100%) -4px -2px);pointer-events:none}
 .strip a:focus-visible{outline-offset:-3px}
 @media (hover:hover){
-  .strip a::after{content:attr(data-tip);position:absolute;left:22px;bottom:58px;translate:-50% 6px;padding:7px 13px;border-radius:14px;background:var(--dark);color:var(--paper);font-size:.9375rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .12s,translate .25s var(--out)}
+  .strip a::after{content:attr(data-tip);position:absolute;left:22px;bottom:58px;translate:-50% 6px;padding:7px 13px;border-radius:var(--c-in);background:var(--dark);color:var(--paper);font-size:.9375rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .12s,translate .25s var(--out)}
   .strip a:not([aria-current]):hover::after{opacity:1;translate:-50% 0}
   .places.held a::after{opacity:0!important}
   .places{overflow:visible}
@@ -247,8 +258,8 @@ html:not(.gl) .badge,.indexing .badge,.held .badge{display:none}
 .more a{display:inline-flex;align-items:center;min-height:40px;text-underline-offset:.25em}
 .sheet-end{display:flex;justify-content:flex-end;align-items:center;gap:12px;position:sticky;bottom:var(--dock)}
 .look{position:relative;display:grid;grid-template-columns:repeat(3,1fr);isolation:isolate;color:var(--paper);--i:0}
-.look::before{content:'';position:absolute;z-index:-1;inset:10px auto 0 0;width:calc(100%/3);border-radius:23px;background:var(--paper);translate:calc(var(--i)*100%);transition:translate .55s var(--drop)}
-.look button{min-height:46px;padding:0 1rem;border-radius:23px;font-weight:600;transition:color .25s}
+.look::before{content:'';position:absolute;z-index:-1;inset:10px auto 0 0;width:calc(100%/3);border-radius:var(--c-in);background:var(--paper);translate:calc(var(--i)*100%);transition:translate .55s var(--drop)}
+.look button{min-height:46px;padding:0 1rem;border-radius:var(--c-in);font-weight:600;transition:color .25s}
 .look button[aria-checked=true]{color:var(--dark)}
 #index[open] li,#index[open] .more,#index[open] .sheet-end{animation:rise .6s var(--out) backwards;animation-delay:calc(var(--n,0)*26ms)}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}}
@@ -271,13 +282,13 @@ html:not(.gl) .badge,.indexing .badge,.held .badge{display:none}
 .no-gl :is(#stage,.load,[data-ride]){display:none}
 .no-gl .ch{height:auto;min-height:100svh;background:var(--on) var(--view) center/cover;padding:clamp(96px,14vh,150px) var(--edge);display:flex;align-items:flex-end}
 .no-gl .ch[data-side=right]{justify-content:flex-end}.no-gl .ch:is([data-side=top],[data-side=mid]){justify-content:center;align-items:flex-start}
-.no-gl .in{position:static;translate:none!important;width:min(36rem,100%)!important;max-width:none!important;margin:0!important;padding:28px;border-radius:28px;background:var(--on)}
+.no-gl .in{position:static;translate:none!important;width:min(36rem,100%)!important;max-width:none!important;margin:0!important;padding:28px;border-radius:var(--c-card);background:var(--on)}
 .no-gl :is(h1,h2) i{font-style:normal}
 .no-gl .ch .sr{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
 @media (scripting:none){
   .load,.dock,.logo,#menu,.badge,#stage,.hint,.live,[data-act],[data-ride],[data-list],.field,.status{display:none!important}
   .ch{height:auto!important;min-height:100svh;background:var(--on) var(--view) center/cover;padding:14vh var(--edge);display:flex;align-items:flex-end}
-  .ch .in{position:static!important;visibility:visible!important;translate:none!important;width:min(36rem,100%)!important;margin:0!important;padding:28px;border-radius:28px;background:var(--on)}
+  .ch .in{position:static!important;visibility:visible!important;translate:none!important;width:min(36rem,100%)!important;margin:0!important;padding:28px;border-radius:var(--c-card);background:var(--on)}
 }
 .no-gl .live,.no-gl .hint,.no-gl [data-act],.no-gl .field,.no-gl .status,.no-gl .look,.no-gl .sound{display:none}
 .no-gl .last{padding-bottom:160px}
@@ -335,4 +346,13 @@ html:not(.gl) .badge,.indexing .badge,.held .badge{display:none}
   :is(.btn,.round,.logo,.badge)::after,.look::before,.btn,.round,.logo,.sheet ol a,.dock,#menu,.peek,.badge .to{transition:none!important}
   .gl .in>*{translate:none!important}
   .sun{transform:none;transition:none}
+}
+/* On paper only the words matter. */
+@media print{
+  html,body{background:#fff;color:#000}
+  body>:not(main),.badge,.hint,.field,.status,.live,.in :is(button,[data-go]){display:none!important}
+  .ch{display:block!important;height:auto!important;min-height:0!important;padding:0 0 1.6rem!important;background:none!important;break-inside:avoid}
+  .in,.in *{position:static!important;visibility:visible!important;opacity:1!important;translate:none!important;transform:none!important;animation:none!important;transition:none!important;color:#000!important;text-shadow:none!important}
+  .in{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important}
+  .btn::before,.btn::after{display:none!important}.btn{padding:0!important;min-height:0!important;margin-right:1rem;box-shadow:none!important;text-decoration:underline}
 }

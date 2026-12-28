@@ -35,7 +35,7 @@ It's written in TypeScript with three.js. All the text is in [index.html](./inde
 
 `npm run deploy` publishes to my own Firebase project, so change [firebase.json](./firebase.json) and the project name before using it.
 
-Skies, surfaces and most props come from [Poly Haven](https://polyhaven.com) (CC0). The fonts are BBH Hegarty and Host Grotesk (SIL Open Font License).
+Skies, surfaces and most props come from [Poly Haven](https://polyhaven.com) (CC0). The fonts are BBH Hegarty and Host Grotesk, and the name on the first page is drawn from Carattere (all SIL Open Font License).
 
 <p align="center">
   <a href="https://github.com/raghavatgit/StreamShield"><img src="./docs/next.svg" width="100%" alt="Next stop: StreamShield" /></a>

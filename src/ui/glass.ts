@@ -1,9 +1,11 @@
 import { calm, clamp } from '../gl/kit'
 
-/** A piece of glass for the stage to draw: its box, corner, how much of it is there, and the last wave through it. */
-export interface Pane { x: number; y: number; w: number; h: number; r: number; k: number; wx: number; wy: number; age: number }
+/** A piece of glass for the stage to draw: its box, corner (`r` long, `n` its curve: 2 is a plain arc), how much of it is there, and the last wave through it. */
+export interface Pane { x: number; y: number; w: number; h: number; r: number; n: number; k: number; wx: number; wy: number; age: number }
 
 const GLASS = '.btn,.round,.logo,.places,.badge'
+/** The corners in style.css: superellipse(1.7) is the curve |x|^n + |y|^n = 1 with n = 2^1.7. */
+const CURVE = CSS.supports('corner-shape', 'superellipse(1.7)') ? 2 ** 1.7 : 2
 /** Seconds a wave takes to cross a button and die out. */
 const WAVE = 0.9
 
@@ -125,12 +127,13 @@ export class Glass {
     const out: Pane[] = [], now = performance.now()
     for (const el of [...this.fixed, ...this.byPlace[at], ...this.byPlace[at + 1] ?? []]) {
       if (!el.checkVisibility({ visibilityProperty: true })) continue
-      const own = +getComputedStyle(el).opacity, up = el.parentElement!.matches('.links') ? +getComputedStyle(el.parentElement!).opacity : 1, k = own * up
+      const css = getComputedStyle(el), own = +css.opacity, up = el.parentElement!.matches('.links') ? +getComputedStyle(el.parentElement!).opacity : 1, k = own * up
       if (k < 0.02) continue
       const r = el.getBoundingClientRect()
       if (r.bottom < 0 || r.top > height || !r.width) continue
+      const round = el.matches('.badge'), half = Math.min(r.width, r.height) / 2
       const b = this.bodies.get(el), age = b && !calm ? (now - b.hit) / 1000 : 9
-      out.push({ x: r.left, y: r.top, w: r.width, h: r.height, r: Math.min(r.width, r.height) / 2, k, wx: r.left + (b?.wx ?? 0), wy: r.top + (b?.wy ?? 0), age: age < WAVE ? age / WAVE : 1 })
+      out.push({ x: r.left, y: r.top, w: r.width, h: r.height, r: round ? half : Math.min(half, parseFloat(css.borderTopLeftRadius) * r.height / el.offsetHeight), n: round ? 2 : CURVE, k, wx: r.left + (b?.wx ?? 0), wy: r.top + (b?.wy ?? 0), age: age < WAVE ? age / WAVE : 1 })
     }
     return out
   }
