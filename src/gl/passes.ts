@@ -138,7 +138,9 @@ export class GlassPass {
       vertexShader: `attribute vec4 aBox,aFit,aWave;uniform vec2 uSize;varying vec2 vP;varying vec4 vBox,vFit,vWave;
         void main(){vBox=aBox;vFit=aFit;vWave=aWave;vP=aBox.xy+position.xy*aBox.zw;vec2 q=vP/uSize;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}`,
       fragmentShader: `precision highp float;varying vec2 vP;varying vec4 vBox,vFit,vWave;uniform vec2 uSize,uLit;${HEAD}
-        float box(vec2 p){vec2 h=vBox.zw*.5,q=abs(p-vBox.xy-h)-h+vFit.x;return length(max(q,0.))+min(max(q.x,q.y),0.)-vFit.x;}
+        // the corner is the one style.css has: |x|^n+|y|^n, brought back to a distance by its slope
+        float box(vec2 p){vec2 h=vBox.zw*.5,q=abs(p-vBox.xy-h)-h+vFit.x,o=max(q,1e-3);float N=vFit.z,l=pow(pow(o.x,N)+pow(o.y,N),1./N);
+          vec2 s=pow(o/l,vec2(N-1.));return (l-vFit.x)/max(length(s),.5)+min(max(q.x,q.y),0.);}
         void main(){
           float d=box(vP);if(d>.7)discard;
           vec2 n=vec2(box(vP+vec2(1.,0.))-box(vP-vec2(1.,0.)),box(vP+vec2(0.,1.))-box(vP-vec2(0.,1.)));n/=max(length(n),1e-3);
@@ -166,7 +168,7 @@ export class GlassPass {
     // the first call goes through even with nothing to draw, so the rehearsal gets this ready as well
     if (!n && this.met) return
     this.met = true
-    panes.slice(0, n).forEach((p, i) => { this.a[0].setXYZW(i, p.x, p.y, p.w, p.h); this.a[1].setXYZW(i, p.r, p.k, 0, 0); this.a[2].setXYZW(i, p.wx, p.wy, p.age, 0) })
+    panes.slice(0, n).forEach((p, i) => { this.a[0].setXYZW(i, p.x, p.y, p.w, p.h); this.a[1].setXYZW(i, p.r, p.k, p.n, 0); this.a[2].setXYZW(i, p.wx, p.wy, p.age, 0) })
     this.a.forEach((a) => (a.needsUpdate = true))
     this.geo.instanceCount = n; this.size.set(w, h)
     const clear = r.autoClear

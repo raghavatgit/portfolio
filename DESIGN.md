@@ -55,7 +55,9 @@ The written R with a sun behind it. The sun stands where it would in the place y
 
 ## Buttons
 Buttons are drops of glass. The stage draws its own picture again inside each one: bent at the rim, softened, a little brighter where the light falls (`GlassPass`). Only the buttons' own points are drawn, never the whole screen. With still pictures the browser softens the picture instead.
-Three heights: 50 for a button, 56 for the bar and the round ones, 46 for what lies inside a bar. Every corner is half the height, the space at the sides is half the height too, and an inner corner is the outer one less the gap.
+Three heights: 50 for a button, 56 for the bar and the round ones, 46 for what lies inside a bar. The corner is Apple’s, not a pill: a curve that starts early and tightens slowly (`corner-shape: superellipse(1.7)`), so the short ends still have a flat part. It is set once at the top of `style.css`, in four sizes: inside a bar, a button, a bar, a card. An inner corner is the outer one less the gap. Browsers without that curve get a plain arc that looks as soft. The stage draws the same curve (`CURVE` in `glass.ts`), so change both together. Only the badge is a circle.
+
+A button does something here. A link goes somewhere else and is underlined, so a place has one strong button.
 The tint is in the middle and thins out at the rim. It is never thinner than its words need: 4.5:1 over plain black and plain white.
 Pressing swells the button and sends one wave out from the finger. Pulling stretches it, and what it gains in width it loses in height. Letting go lets it ring once or twice. With reduced motion only the light changes.
 

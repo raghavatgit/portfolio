@@ -95,6 +95,8 @@ let shown = 0
 let scroll: Scroller | undefined
 const plain = (i: number) => scrollTo({ top: els[i].offsetTop, behavior: 'instant' })
 
+const keep = (i: number) => history.replaceState(null, '', i ? `#${els[i].id}` : location.pathname + location.search)
+
 function go(i: number) {
   const st = stage
   if (!st || !scroll) return plain(i)
@@ -103,6 +105,7 @@ function go(i: number) {
   // a neighbour is one walk away; anywhere further is a cut, through the same way in
   if (from >= 0 && Math.abs(from - i) === 1) return scroll.travel(st.stop(i, i > from ? 0 : 1), from + i === 1 ? 2.6 : 1.5)
   st.cut(WAY[i], () => { view.list = false; st.peek(-1); scroll!.jump(st.stop(i)) }, 1.25)
+  keep(i) // written down at once: if the card gives up on the way, the pictures open where you were going
 }
 
 document.addEventListener('click', (e) => {
@@ -170,7 +173,7 @@ if (stage) {
     emit('chapter', i)
     if (dlg.open) return
     dock.current(i)
-    if (i !== shown) { drop(0.7 + i * 0.05, 0.04); history.replaceState(null, '', i ? `#${els[i].id}` : location.pathname + location.search) }
+    if (i !== shown) { drop(0.7 + i * 0.05, 0.04); keep(i) }
     shown = i
     document.querySelector('meta[name=theme-color]')!.setAttribute('content', els[i].dataset.ink === 'ink' ? '#c9c8c2' : '#0c0e11')
   }

@@ -1,0 +1,13 @@
+/* The page for an address that doesn't exist: the lake at night from the ride, and one way out. */
+@font-face{font-family:'BBH Hegarty';src:url('./fonts/bbh-hegarty.woff2') format('woff2');font-display:block}
+@font-face{font-family:'Host Grotesk';src:url('./fonts/host-grotesk.woff2') format('woff2');font-weight:300 800;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;background:linear-gradient(#0c0e1199,#0c0e1166 55%,transparent),#0c0e11 url('./media/view-contact.webp') center/cover;color:#f6f4ee;font:400 1.0625rem/1.5 'Host Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{padding:clamp(28px,6vw,104px);max-width:52rem}
+h1{margin:0 0 1rem;font:400 clamp(2.1rem,6vw,4.6rem)/1 'BBH Hegarty',sans-serif;text-wrap:balance}
+p{margin:0 0 1.6rem}
+a{display:inline-flex;align-items:center;min-height:50px;padding:0 1.4rem;border-radius:16px;background:#f6f4ee;color:#0c0e11;font-weight:600;text-decoration:none}
+a:hover{background:#fff}
+a:focus-visible{outline:2.5px solid #f6f4ee;outline-offset:3px}
+@supports (corner-shape:superellipse(1.7)){a{border-radius:25px;corner-shape:superellipse(1.7)}}
+@media (max-aspect-ratio:1/1){body{background-image:linear-gradient(#0c0e1199,#0c0e1166 45%,transparent 60%),url('./media/view-contact-tall.webp')}}
