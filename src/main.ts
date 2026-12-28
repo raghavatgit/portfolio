@@ -4,9 +4,14 @@ import { way } from './gl/passes'
 import { Stage } from './gl/stage'
 import { SETS } from './sets'
 import { sunOnPage } from './sets/summit'
+import { Album } from './ui/album'
 import { Dock } from './ui/dock'
 import { Here, rows } from './ui/here'
+import { Glass } from './ui/glass'
+import { Mark } from './ui/mark'
+import { Pace } from './ui/pace'
 import { previews } from './ui/preview'
+import { allow, choose, guard, most, trouble, turns, wantsPictures } from './ui/rest'
 import { Scroller } from './ui/scroll'
 import { drop, haptic, setSound, soundOn } from './ui/sound'
 
@@ -20,24 +25,49 @@ const dlg = $<HTMLDialogElement>('#index'), menu = $('#menu')
 /** How each place is entered, in page order. */
 const WAY = ['mist', 'descend', 'blinds', 'rings', 'arch', 'light', 'fan', 'bars', 'gate', 'rivulets', 'page', 'keys', 'waterline']
 
-/** Remembered for this visit only: the graphics card gave up twice, so stay with the plain page. */
+/** Remembered for this visit only. */
 const memo = (k: string, v?: string) => { try { if (v !== undefined) sessionStorage.setItem(k, v); return sessionStorage.getItem(k) } catch { return null } }
 
-let stage: Stage | undefined
+let lost = false
+/** A graphics card that gave up once is not asked again: the same place comes back as a picture, and the menu keeps a way to the 3D. */
+const giveUp = () => { if (lost) return; lost = true; trouble(); location.reload() }
+
+/** The 3D places, or the same places as finished pictures where the graphics card can't hold them. */
+let stage: Stage | Album | undefined
+const album = () => {
+  const box = document.createElement('div')
+  box.id = 'album'; box.ariaHidden = 'true'
+  $('#stage').after(box)
+  root.classList.add('gl', 'pics')
+  return new Album(box, els)
+}
 try {
-  if (memo('plain')) throw new Error('the graphics card dropped the picture twice')
   if (import.meta.env.DEV && location.search.includes('nogl')) throw new Error('asked for the plain page')
-  stage = new Stage($<HTMLCanvasElement>('#stage'), els.map((el, i) => ({ el, way: WAY[i], make: SETS[i] })))
-  root.classList.add('gl')
+  if (await wantsPictures()) stage = album()
+  else {
+    guard()
+    try {
+      stage = new Stage($<HTMLCanvasElement>('#stage'), els.map((el, i) => ({ el, way: WAY[i], make: SETS[i] })), most(), (n) => allow(Math.max(1, n)), () => giveUp())
+      root.classList.add('gl')
+    } catch (e) {
+      console.warn('3D is not available here, showing pictures.', e)
+      trouble()
+      stage = album()
+    }
+  }
 } catch (e) {
   console.warn('3D is not available here, showing the plain page.', e)
   root.classList.add('no-gl')
 }
 
+// once the name is written the pen can go: a mask is work for every picture
+const pen = $('.name #pen')
+Promise.allSettled(pen.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => { $('.name .ink').classList.add('dry'); pen.remove() })
+
 // titles arrive word by word; everything else line by line
 for (const el of els) {
   let k = 0
-  el.querySelectorAll('h1, h2:not(.sr)').forEach((h) => {
+  el.querySelectorAll('h2:not(.sr)').forEach((h) => {
     const t = h.textContent!
     h.setAttribute('aria-label', t)
     h.innerHTML = t.split(' ').map((w) => `<span class="w" aria-hidden="true"><i style="--k:${k++}">${w}</i></span>`).join(' ')
@@ -110,7 +140,7 @@ let opened = () => {}
 function from(b: HTMLElement) {
   const r = b.getBoundingClientRect(), x = (r.left + r.width / 2) / innerWidth, y = (r.top + r.height / 2) / innerHeight
   dlg.style.setProperty('--ox', `${x * 100}%`); dlg.style.setProperty('--oy', `${y * 100}%`)
-  if (stage) (way('circle').u.uO.value as { set(x: number, y: number): void }).set(x, 1 - y)
+  if (stage instanceof Stage) (way('circle').u.uO.value as { set(x: number, y: number): void }).set(x, 1 - y)
 }
 
 const nav = $('.places')
@@ -122,8 +152,10 @@ const dock = new Dock(nav, names, els.map((e) => e.id), {
 nav.querySelectorAll('a').forEach((a, i) => (a.dataset.tip = names[i]))
 dock.current(0)
 
+const glass = new Glass(els)
 if (stage) {
   const st = stage
+  if (st instanceof Stage) st.panes = () => glass.panes(st.at, st.height)
   const s = (scroll = new Scroller({
     settle(y, dir) {
       const w = st.where(y)
@@ -178,6 +210,7 @@ if (stage) {
   const looks = all<HTMLButtonElement>('.look button')
   const setLook = (n: number) => {
     looks.forEach((b, i) => { b.setAttribute('aria-checked', String(i === n)); b.tabIndex = i === n ? 0 : -1 })
+    $('.look').style.setProperty('--i', String(n))
     st.look = n
     try { localStorage.setItem('look', String(n)) } catch { /* private mode */ }
   }
@@ -245,20 +278,12 @@ if (stage) {
 
   // the words sit on two layers in front of the picture: titles nearer, the rest behind them
   let drift = ''
-  const here = new Here($('.here'), names)
+  const here = new Here($('.here'), names), mark = new Mark(document.querySelector<SVGElement>('.mark')!)
   let on_ = -2, clock = performance.now()
-  // Phones and drivers sometimes take the graphics card back. Come back to the same place with a fresh picture;
-  // if it happens again soon after, show the plain page instead.
-  let lost = false
-  st.canvas.addEventListener('webglcontextlost', () => {
-    lost = true
-    const now = Date.now(), again = now - +(memo('lost') ?? 0) < 60000
-    memo('lost', String(now))
-    if (again) memo('plain', '1')
-    const back = () => location.reload()
-    if (again) back()
-    else { st.canvas.addEventListener('webglcontextrestored', back, { once: true }); setTimeout(() => { memo('plain', '1'); back() }, 6000) }
-  })
+  if (st instanceof Stage) st.canvas.addEventListener('webglcontextlost', giveUp)
+  const kind = $('[data-view]')
+  kind.textContent = st instanceof Stage ? 'Still pictures' : 'Back to 3D'
+  kind.addEventListener('click', () => { choose(st instanceof Stage); location.reload() })
   const frame = (dt: number) => {
     if (lost) return
     s.step(dt)
@@ -271,12 +296,21 @@ if (stage) {
     root.classList.toggle('waiting', st.waited >= 1.6)
     dock.draw(st.at + st.mix, dt)
     here.draw(st.at + st.mix)
+    mark.draw(st.at + st.mix)
     if (t >= 0 && !calm) {
       const d = `${(t === st.at ? -st.hold : 0).toFixed(3)} ${st.m.x.toFixed(3)} ${st.m.y.toFixed(3)}`
       if (d !== drift) { drift = d; const [y, a, b] = d.split(' '), c = els[t].style; c.setProperty('--py', y); c.setProperty('--px', a); c.setProperty('--pz', b) }
     }
   }
-  const tick = () => { const n = performance.now(); frame((n - clock) / 1000); clock = n; requestAnimationFrame(tick) }
+  const pace = new Pace()
+  const tick = () => {
+    requestAnimationFrame(tick)
+    const n = performance.now()
+    if (!pace.due(n, n - clock, s.moving || st.waited > 0)) return
+    if (st instanceof Stage && (st.asleep || !st.load.free())) return
+    st.idle = pace.idle
+    frame(Math.min(0.5, (n - clock) / 1000)); clock = n
+  }
 
   history.scrollRestoration = 'manual'
   // The loading page is a sunrise: the sun stands as high as the work is done.
@@ -294,7 +328,9 @@ if (stage) {
     dock.measure(); st.measure()
     s.jump(st.stop(first))
     clock = performance.now()
+    pace.wake(4000)
     tick()
+    if (st instanceof Stage) turns(st, () => pace.wake(1500))
     requestAnimationFrame(() => root.classList.add('ready'))
     setTimeout(() => load.remove(), 1600)
   }
@@ -307,7 +343,7 @@ if (stage) {
     // let the sun finish its climb, then become the real one
     await Promise.race([Promise.all(load.getAnimations({ subtree: true }).map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]).catch(() => {})
   }).finally(start)
-  if (import.meta.env.DEV) void import('./dev').then((m) => m.dev(st, s, frame))
+  if (import.meta.env.DEV && st instanceof Stage) void import('./dev').then((m) => m.dev(st, s, frame))
 } else {
   // no 3D: the bar still says where you are
   const mark = () => { const i = Math.max(0, els.findLastIndex((e) => e.offsetTop <= scrollY + innerHeight / 2)); if (i !== shown || !scrollY) dock.current((shown = i)); dock.draw(i, 1) }

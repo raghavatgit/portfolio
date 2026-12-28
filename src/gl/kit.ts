@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { NOISE } from './glsl'
-import { blob, image, later, type Picture } from './media'
-export { later } from './media'
+import { blob, image, later, low, own, type Picture } from './media'
+export { later, low } from './media'
 
 export interface Frame {
   t: number; dt: number
@@ -26,7 +26,6 @@ export interface Set3 {
   key?(e: KeyboardEvent, down: boolean): void
 }
 
-export const low = matchMedia('(pointer: coarse)').matches || innerWidth < 760
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (import.meta.env.DEV && location.search.includes('calm'))
 
 /** Set by the stage: false once the machine has shown it can't keep up. */
@@ -256,16 +255,19 @@ export function world(o: {
   const rig = new THREE.Scene()
   const twin = new THREE.Mesh(sky.geometry, m); twin.frustumCulled = false
   rig.add(twin)
+  let glow: THREE.WebGLRenderTarget | undefined
   const relight = () => {
-    const was = gl.getRenderTarget(), old = scene.environment
+    const was = gl.getRenderTarget(), old = glow
     if (ph) u.uSee.value = 0
-    scene.environment = pmrem.fromScene(rig, ph ? 0 : 0.01, 0.1, 60).texture
+    glow = pmrem.fromScene(rig, ph ? 0 : 0.01, 0.1, 60)
+    scene.environment = glow.texture
     if (ph) u.uSee.value = 1
     old?.dispose()
     gl.setRenderTarget(was)
   }
-  if (ph) later((u.tEnv.value as Picture).ready.then(relight))
-  else relight()
+  const lit = () => { if (ph) later(Promise.all([u.tEnv, u.tPlate].map((x) => (x.value as Picture | null)?.ready)).then(relight)); else relight() }
+  lit()
+  own({ dispose() { glow?.dispose(); glow = undefined } }, lit)
   return { scene, camera, key, sky, u, fx, relight }
 }
 

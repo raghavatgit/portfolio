@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { NOISE } from './glsl'
+import type { Pane } from '../ui/glass'
 
 const tri = new THREE.BufferGeometry()
 tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
@@ -98,14 +99,15 @@ void main(){
 })
 
 /** Last step: glow, lens fall-off, a film curve, the chosen look, sRGB, grain. */
-export const outPass = () => new Pass(`
+const HEAD = `
 uniform sampler2D tA,tG,tH;uniform float uLook,uAsp,uSeed;
 float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 // a short toe, a straight middle, a long shoulder
 vec3 film(vec3 x){const float m=.22,a=1.04;vec3 t=m*pow(x/m,vec3(1.18)),l=m+a*(x-m);float S0=.53,S1=m+a*(S0-m),C=a/(1.-S1);vec3 s=1.-(1.-S1)*exp(-C*(x-S0));
   vec3 w0=1.-smoothstep(0.,m,x),w2=step(S0,x);return t*w0+l*(1.-w0)*(1.-w2)+s*w2;}
-void main(){
-  vec3 c=texture2D(tA,vUv).rgb+texture2D(tG,vUv).rgb*.24+texture2D(tH,vUv).rgb*.3;
+`
+const PRINT = `
+  c+=texture2D(tG,vUv).rgb*.24+texture2D(tH,vUv).rgb*.3;
   vec2 q=(vUv-.5)*vec2(uAsp/max(uAsp,1.),1.);c*=1.-.32*smoothstep(.25,1.05,dot(q,q)*2.2);
   float p=max(c.r,max(c.g,c.b))+1e-5;vec3 a=film(c),h=c/p*film(vec3(p)).x;c=mix(a,h,.45);
   c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
@@ -115,8 +117,62 @@ void main(){
   // grain sits in the middle tones, as on film, and is a little coarser than a pixel
   vec2 gp=gl_FragCoord.xy+uSeed*vec2(37.,17.);float g=hh(gp)+hh(floor(gp*.5)+91.)-1.;l=clamp(l,0.,1.);
   c+=g*(.008+.034*sqrt(l)*(1.-l)*(1.-.35*l))+(hh(gp+7.)-.5)/255.;
-  gl_FragColor=vec4(c,1.);
+`
+export const outPass = () => new Pass(`${HEAD}void main(){vec3 c=texture2D(tA,vUv).rgb;${PRINT}  gl_FragColor=vec4(c,1.);
 }`, { tA: { value: null }, tG: { value: null }, tH: { value: null }, uLook: { value: 0 }, uAsp: { value: 1 }, uSeed: { value: 0 } })
+
+/** How many pieces of glass may be on screen at once. */
+const PANES = 16
+/** The buttons: only their own points are drawn again, with the picture bent and softened as thick glass would, then printed like the rest. */
+export class GlassPass {
+  lit = new THREE.Vector2()
+  private met = false
+  private scene = new THREE.Scene()
+  private geo = new THREE.InstancedBufferGeometry()
+  private a = ['aBox', 'aFit', 'aWave'].map(() => new THREE.InstancedBufferAttribute(new Float32Array(PANES * 4), 4).setUsage(THREE.DynamicDrawUsage))
+  constructor(print: Pass, private size = new THREE.Vector2(1, 1)) {
+    this.geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0], 3)); this.geo.setIndex([0, 2, 1, 1, 2, 3])
+    ;['aBox', 'aFit', 'aWave'].forEach((n, i) => this.geo.setAttribute(n, this.a[i]))
+    const m = new THREE.ShaderMaterial({
+      uniforms: { ...print.u, uSize: { value: size }, uLit: { value: this.lit } }, depthTest: false, depthWrite: false, transparent: true,
+      vertexShader: `attribute vec4 aBox,aFit,aWave;uniform vec2 uSize;varying vec2 vP;varying vec4 vBox,vFit,vWave;
+        void main(){vBox=aBox;vFit=aFit;vWave=aWave;vP=aBox.xy+position.xy*aBox.zw;vec2 q=vP/uSize;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}`,
+      fragmentShader: `precision highp float;varying vec2 vP;varying vec4 vBox,vFit,vWave;uniform vec2 uSize,uLit;${HEAD}
+        float box(vec2 p){vec2 h=vBox.zw*.5,q=abs(p-vBox.xy-h)-h+vFit.x;return length(max(q,0.))+min(max(q.x,q.y),0.)-vFit.x;}
+        void main(){
+          float d=box(vP);if(d>.7)discard;
+          vec2 n=vec2(box(vP+vec2(1.,0.))-box(vP-vec2(1.,0.)),box(vP+vec2(0.,1.))-box(vP-vec2(0.,1.)));n/=max(length(n),1e-3);
+          float deep=min(vBox.z,vBox.w)*.5,e=clamp(1.+d/(deep*.8),0.,1.),bend=e*e*e;
+          // the rim is a steep slope and throws the picture inwards; the flat middle only enlarges it a little
+          vec2 mid=vBox.xy+vBox.zw*.5,at=mid+(vP-mid)*vec2(1.-5./max(vBox.z,60.),.93)-n*bend*deep*1.15;
+          vec2 w=vP-vWave.xy;float far=length(w),T=vWave.z,front=T*(max(vBox.z,vBox.w)*.7+70.);
+          float ring=T<1.?sin((far-front)*.19)*exp(-pow((far-front)/26.,2.))*pow(1.-T,1.5):0.;at+=w/max(far,1.)*ring*17.;
+          // the colours part a little on the slope, and the taps that soften the picture carry them
+          vec3 c=vec3(0.),sum=vec3(0.);float R=3.+min(deep*.16,5.),j=hh(gl_FragCoord.xy)*6.283;
+          for(int i=0;i<14;i++){float f=(float(i)+.5)/14.,a=float(i)*2.4+j,s=f*2.-1.;vec2 o=vec2(cos(a),sin(a))*sqrt(f)*R;
+            vec3 k=vec3(1.+s*.8*bend,1.,1.-s*.8*bend);vec2 q=(at+o+n*s*bend*7.)/uSize;c+=min(texture2D(tA,vec2(q.x,1.-q.y)).rgb,vec3(6.))*k;sum+=k;}
+          c/=sum;float lum=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(lum),c,1.3),0.);
+          // light from the pointer's side runs along the rim, and comes out again on the far side
+          float edge=smoothstep(-5.,-.5,d),lit=dot(n,normalize(uLit+vec2(-.35,-1.1)));
+          c+=vec3(1.,.97,.92)*(edge*(.55*pow(max(lit,0.),2.)+.28*pow(max(-lit,0.),3.))+max(ring,0.)*.3)*(.25+lum);
+          vec2 vUv=vec2(vP.x,uSize.y-vP.y)/uSize;${PRINT}
+          gl_FragColor=vec4(c,vFit.y*(1.-smoothstep(-.7,.7,d)));}`,
+    })
+    const o = new THREE.Mesh(this.geo, m); o.frustumCulled = false
+    this.scene.add(o)
+  }
+  render(r: THREE.WebGLRenderer, panes: Pane[], w: number, h: number) {
+    const n = Math.min(PANES, panes.length)
+    // the first call goes through even with nothing to draw, so the rehearsal gets this ready as well
+    if (!n && this.met) return
+    this.met = true
+    panes.slice(0, n).forEach((p, i) => { this.a[0].setXYZW(i, p.x, p.y, p.w, p.h); this.a[1].setXYZW(i, p.r, p.k, 0, 0); this.a[2].setXYZW(i, p.wx, p.wy, p.age, 0) })
+    this.a.forEach((a) => (a.needsUpdate = true))
+    this.geo.instanceCount = n; this.size.set(w, h)
+    const clear = r.autoClear
+    r.autoClear = false; r.setRenderTarget(null); r.render(this.scene, flat); r.autoClear = clear
+  }
+}
 
 /** The ways in. Each one belongs to the place it opens, and runs exactly with `p`: 0 is the old place, 1 the new. */
 const WAYS: Record<string, string> = {

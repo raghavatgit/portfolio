@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { low } from './kit'
+import { own } from './media'
 import { NOISE } from './glsl'
 
 /** Still water at y = 0 that mirrors its scene. Drops leave rings that spread and fade. */
@@ -11,6 +12,7 @@ export class Water {
   private next = 0
   private size = new THREE.Vector2()
   constructor(private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, o: { deep: string; fog: THREE.FogExp2; wind?: number }) {
+    own(this.rt)
     this.u = {
       tR: { value: this.rt.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uWind: { value: o.wind ?? 1 },
       uDeep: { value: new THREE.Color(o.deep) }, uFog: { value: o.fog.color }, uDen: { value: o.fog.density },

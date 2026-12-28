@@ -4,44 +4,40 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { on, say } from '../bus'
 import { NOISE } from '../gl/glsl'
 import { car } from '../gl/car'
-import { box, canvasTex, cyl, damp, dolly, frameCam, glow, low, mat, mesh, model, motes, patch, pbr, V, world, type Set3 } from '../gl/kit'
+import { box, calm, canvasTex, cyl, dolly, frameCam, glow, low, mat, mesh, model, motes, patch, pbr, V, world, type Set3 } from '../gl/kit'
+import { image, own, url } from '../gl/media'
 import { Pass } from '../gl/passes'
 
-/** Two reels. The film is shown out of focus the way night footage is: lights turn into discs. x is -1.78 to 1.78, y is -1 to 1. */
-const REEL = `
-float box2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-float fill(float d){return smoothstep(.012,-.012,d);}
-float disc(vec2 q,float R,float s){float d=length(q);return smoothstep(R,R-s,d)*(.72+.5*smoothstep(R*.55,R*.95,d));}
-vec3 ride(vec2 p,float t){
-  float lean=sin(t*.45)*.8;p+=.004*vec2(sin(t*9.),sin(t*13.));float sn=sin(lean*.05),cs=cos(lean*.05);p=mat2(cs,sn,-sn,cs)*p;
-  float hz=.14;vec2 v=vec2(-lean*.18,hz);float d=max(hz-p.y,0.);
-  vec3 c=mix(vec3(.050,.046,.060),vec3(.010,.014,.028),smoothstep(hz,1.,p.y))+vec3(.55,.30,.13)*.5*exp(-dot((p-v)*vec2(1.2,3.),(p-v)*vec2(1.2,3.))*2.2);
-  if(p.y<hz){float z=1./(d+.05);float X=(p.x-v.x)*z;float n=fbm(vec2(X*7.,z*.7+t*2.))*smoothstep(9.,2.,z);c=vec3(.018,.019,.024)*(1.+.7*n)+vec3(.5,.29,.13)*.20*exp(-pow((p.x-v.x)*2.2,2.))*(.8+.5*n);float ln=fract(z*.55+t*2.2);c+=vec3(.75,.70,.62)*.42*smoothstep(.09,.03,abs(X-.62))*smoothstep(0.,.08,ln)*smoothstep(.5,.38,ln)*smoothstep(8.,3.,z);c+=vec3(.75,.70,.62)*.30*smoothstep(.07,.02,abs(X+1.5))*smoothstep(8.,3.,z);}
-  for(int i=0;i<30;i++){float f=float(i);float h=hash1(f*3.7),g=hash1(f*9.1+2.),k=fract(h+t*(.07+.02*g));float z=1.25-k*1.12;float sd=mod(f,2.)*2.-1.;vec2 w=vec2(sd*(.34+.5*g),.05+.42*hash1(f*5.3));
-    vec2 q=v+w/z*.62;float R=(.018+.024*g)/z+.012;float on=smoothstep(0.,.18,k)*smoothstep(1.,.86,k);vec3 col=g>.72?vec3(.35,.72,1.):g>.5?vec3(1.,.22,.12):g>.2?vec3(1.,.62,.26):vec3(1.,.88,.70);
-    c+=col*disc(p-q,R,.012+.02/z)*on*.62;
-    vec2 m=vec2(q.x,2.*hz-q.y-.10/z);vec2 e=(p-m)/vec2(R*1.1,R*4.5);c+=col*exp(-dot(e,e))*on*.20*step(p.y,hz)*(.8+.3*sin(p.y*34.+f*5.+t*2.));}
-  vec2 b=(p-vec2(lean*.22,-.40))/1.18;float r=-lean*.16;b=mat2(cos(r),sin(r),-sin(r),cos(r))*b;
-  c*=mix(.25,1.,smoothstep(-.02,.22,length((b-vec2(0.,-.40))*vec2(1.,3.4))-.16));
-  float bike=min(box2(b-vec2(0.,-.25),vec2(.050,.155),.05),box2(b-vec2(0.,-.04),vec2(.100,.11),.07));bike=min(bike,box2(b-vec2(0.,.125),vec2(.25,.013),.013));
-  float man=min(box2(b-vec2(0.,.16),vec2(.128,.17),.10),length((b-vec2(0.,.405))*vec2(1.10,.98))-.092);man=min(man,box2(vec2(abs(b.x)-.165,b.y-.15)*mat2(.86,-.5,.5,.86),vec2(.038,.135),.038));man=min(man,box2(vec2(abs(b.x)-.115,b.y+.04),vec2(.047,.085),.04));
-  float all=min(bike,man);float side=smoothstep(.0,.16,abs(b.x))*smoothstep(-.1,.3,b.y);float rim=smoothstep(.05,.0,abs(all+.01))*side;c=mix(c,vec3(.010,.011,.014)+vec3(.50,.31,.17)*rim*.20*(1.+.6*fbm(b*18.))+vec3(.020,.022,.028)*(1.+fbm(b*14.))*smoothstep(-.3,.5,b.y),fill(all));
-  float vz=length((b-vec2(0.,.42))*vec2(1.,1.7));c+=vec3(.5,.42,.36)*.12*smoothstep(.09,.0,vz)*fill(all);
-  c+=vec3(1.,.07,.03)*(3.*fill(box2(b-vec2(0.,-.005),vec2(.050,.010),.010))+.65*exp(-length(b-vec2(0.,-.005))*11.));
-  return c;}
-vec3 wed(vec2 p,float t){
-  p+=.012*vec2(sin(t*.31),cos(t*.23));vec3 c=mix(vec3(.045,.016,.012),vec3(.16,.055,.022),smoothstep(-1.,1.,p.y))+vec3(1.,.50,.20)*.26*exp(-dot(p-vec2(.3,-.1),p-vec2(.3,-.1))*1.3);
-  for(int i=0;i<34;i++){float f=float(i);vec2 o=vec2(hash1(f*3.1)*3.9-1.95,hash1(f*7.7)*2.-1.);o+=.03*vec2(sin(t*.3+f),cos(t*.24+f*2.));float R=.05+.11*hash1(f*1.9);c+=mix(vec3(1.,.52,.18),vec3(1.,.80,.52),hash1(f+.5))*disc(p-o,R,.018)*.26*(.65+.35*sin(t*1.1+f*4.));}
-  // strings of marigolds: one set far and soft, one near and sharp
-  for(int L=0;L<2;L++){float near=float(L);float S=mix(8.5,5.4,near),bl=mix(.34,.07,near);
-    for(int i=0;i<7;i++){float f=float(i);float x=(f-3.)*mix(.44,.86,near)+mix(.2,.0,near)+(hash1(f+near*9.)-.5)*.16;float Ln=mix(.75,.95,near)*(.7+.75*hash1(f*2.3+near*4.));if(near>.5&&abs(f-3.)<1.5)Ln*=.32;
-      float y=1.04-p.y;float sw=.022*sin(t*.6+f*1.7+near)*y;vec2 q=vec2((p.x-x-sw)*S,y*S);if(abs(q.x)<.9&&y<Ln){float id=floor(q.y);q.y=fract(q.y)-.5;q.x+=.10*(hash1(id+f*3.)-.5);float d=length(q*vec2(1.,1.08));float an=atan(q.y,q.x);
-        float pet=.5+.5*cos(an*13.+id*2.+3.*sin(d*22.));float ruf=.55+.45*sin(d*34.-pet*2.4);vec3 m=mix(vec3(.86,.24,.012),vec3(1.,.56,.035),hash1(id*1.7+f*5.));
-        float lit=clamp(.62+.55*dot(normalize(vec3(q,.42)),normalize(vec3(.45,-.5,.75))),0.,1.3);m*=(.28+.52*ruf*mix(.6,1.,pet))*lit*mix(.62,1.05,near);c=mix(c,m,smoothstep(.52+bl*.5,.50-bl,d));}}}
-  // clay lamps along the bottom
-  for(int i=0;i<6;i++){float f=float(i);vec2 o=vec2((f-2.5)*.56+.05*sin(f*4.),-.80-.05*sin(f*2.6));float s=.8+.35*hash1(f*3.3);vec2 q=(p-o)/s;float cup=max(length(q*vec2(1.,1.9))-.115,q.y-.005);c=mix(c,vec3(.17,.055,.024)*(1.+2.*smoothstep(-.06,.01,q.y)),smoothstep(.02,-.02,cup));
-    float fk=.9+.1*sin(t*9.+f*5.)+.05*sin(t*23.+f);vec2 fl=(q-vec2(.05+.006*sin(t*5.+f*3.),.075));fl.x*=2.3+2.6*smoothstep(.0,.08,fl.y);float F=length(fl);c+=vec3(1.,.72,.34)*(2.6*smoothstep(.062,.02,F)*fk)+vec3(1.,.42,.12)*(.42*exp(-length(q-vec2(.05,.07))*7.5)*fk);}
-  return c;}`
+/** What is on: each one is a film of the client's own site, taken frame by frame from the live page (`media/reel-*`).
+ *  `glow` is the light the film throws on the lot, one colour per second of it. */
+const FILMS = [
+  { id: 'sidereal', name: 'Sidereal', says: 'Now showing: the way in, through the letters.', glow: ['#988379', '#c86262', '#c9433e', '#9b877c', '#806a68', '#a89c9d', '#a59794', '#938075'] },
+  { id: 'brandnest', name: 'BrandNest', says: 'Now showing: concert nights.', glow: ['#423943', '#443e45', '#413b46', '#403946', '#423a45', '#423a45', '#423a45'] },
+  { id: 'artoliv', name: 'ArtOLiv', says: 'Now showing: one ring, three looks.', glow: ['#485962', '#47515b', '#b7a395', '#e3cfba', '#e3cfba', '#d1d8d9', '#d1d8d9', '#636f76'] },
+]
+
+/** A still that becomes a film once it can play. It stops by itself as soon as nobody looks at it. */
+function reel(id: string) {
+  const still = image(`reel-${id}`, { srgb: false, mips: false, wrap: false })
+  let v: HTMLVideoElement | undefined, moving: THREE.VideoTexture | undefined, ran = false, rest = 0
+  // a film that is out of sight holds nothing: neither its frames nor the decoder
+  own({ dispose() { clearTimeout(rest); moving?.dispose(); if (v) { v.pause(); v.removeAttribute('src'); v.load() } v = moving = undefined; ran = false } })
+  return {
+    get tex(): THREE.Texture { ran ||= !!v && v.readyState > 1 && v.currentTime > 0; return ran ? moving! : still },
+    get time() { return v?.currentTime ?? 0 },
+    rewind() { if (v) v.currentTime = 0 },
+    look() {
+      if (calm) return
+      if (!v) {
+        v = document.createElement('video')
+        v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = url(`reel-${id}.mp4`)
+        moving = new THREE.VideoTexture(v); moving.colorSpace = THREE.NoColorSpace; moving.generateMipmaps = false
+      }
+      if (v.paused) v.play().catch(() => {})
+      clearTimeout(rest); rest = window.setTimeout(() => v?.pause(), 500)
+    },
+  }
+}
 
 /** What a wet or polished thing at p sees along r: the screen, softer the rougher it is. */
 const SEEN = `uniform sampler2D tFilm;vec3 screen(vec3 p,vec3 r,float s){if(r.z>-.02)return vec3(0.);float t=(-4.2-p.z)/r.z;if(t<0.)return vec3(0.);vec3 h=p+r*t;vec2 u=vec2(h.x/7.2,(h.y-3.35)/4.045);float e=.02+s*t*.35;vec2 k=smoothstep(.5+e,.5-e,abs(u));return textureLod(tFilm,clamp(u+.5,.01,.99),clamp(log2(1.+s*t*130.),0.,8.)).rgb*k.x*k.y;}`
@@ -53,11 +49,17 @@ export function clients(): Set3 {
   })
   const { scene, camera } = w
   const SW = 7.2, SH = SW / 1.78, SX = 0, SY = 3.35, SZ = -4.2
-  const u = { uP: { value: 0 }, uT: { value: 0 }, uK: { value: 1 }, uG: { value: 0 } }
+  const films = FILMS.map((f) => reel(f.id))
+  const u = { tA: { value: films[0].tex }, tB: { value: films[0].tex }, uP: { value: 0 }, uT: { value: 0 }, uK: { value: 1 }, uG: { value: 0 } }
   // the film runs once a frame into its own picture; the screen, the ground and the cars all look at that
   const roll = new THREE.WebGLRenderTarget(low ? 512 : 1024, low ? 288 : 576, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 })
-  const projector = new Pass(`uniform float uP,uT,uK,uG;${NOISE}${REEL}void main(){vec2 v=vUv,p=(v-.5)*vec2(3.56,2.);p.y+=uG;
-    float e=uP*4.4-2.2,m=smoothstep(e+.25,e-.25,p.x+.12*p.y);vec3 a=m<.999?ride(p,uT):vec3(0.),b=m>.001?wed(p,uT):vec3(0.);vec3 c=mix(a,b,m)*uK;c*=1.-.09*dot(p,p);gl_FragColor=vec4(c,1.);}`, u)
+  own(roll)
+  // changing reels pulls the film down by one frame, with the dark bar between two pictures passing through
+  const projector = new Pass(`uniform sampler2D tA,tB;uniform float uP,uT,uK,uG;
+    vec3 at(vec2 v){v.y+=uP*1.07;bool b=v.y>1.035;if(b)v.y-=1.07;float bar=smoothstep(1.004,.998,v.y)*smoothstep(-.004,.002,v.y);v=(v-.5)*(.985-.008*sin(uT*.21))+.5+.0011*vec2(sin(uT*7.3),sin(uT*9.1+1.));vec3 c=b?texture2D(tB,v).rgb:texture2D(tA,v).rgb;return pow(c,vec3(2.2))*bar;}
+    void main(){vec2 p=vUv*2.-1.;vec3 c;if(uG<.002)c=at(vUv);else{c=vec3(0.);for(int i=0;i<12;i++)c+=at(vUv+vec2(0.,(float(i)-5.5)*uG/12.));c/=12.;}
+    c/=1.+.7*dot(c,vec3(.3,.6,.1)); // a white page is still only a lamp on a board
+    gl_FragColor=vec4(c*uK*(1.-.10*dot(p*p,p*p)),1.);}`, u)
   const uFilm = { tFilm: { value: roll.texture } }
   const film = new THREE.ShaderMaterial({
     uniforms: { ...u, ...uFilm }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -72,11 +74,10 @@ export function clients(): Set3 {
   for (let i = 0; i < 6; i++) { const x = SX - SW / 2 + 0.2 + i * ((SW - 0.4) / 5); beam(V(x, 0, SZ - 0.3), V(x, SY + SH / 2, SZ - 0.3), 0.07); beam(V(x, 0, SZ - 2.2), V(x, SY + SH / 2 - 0.3, SZ - 0.3), 0.06); if (i < 5) { const n = x + (SW - 0.4) / 5; beam(V(x, 0.1, SZ - 0.3), V(n, 1.35, SZ - 0.3), 0.03); beam(V(n, 0.1, SZ - 0.3), V(x, 1.35, SZ - 0.3), 0.03) } }
   scene.add(mesh(mergeGeometries(tr)!, steel))
   // the board on top says what's on
-  const reels = ['Sidereal', 'BrandNest']
   let now = 0
   const sign = canvasTex(1400, 210, (c) => {
     c.fillStyle = '#f4ead2'; c.fillRect(0, 0, 1400, 210); c.fillStyle = '#d9ccae'; for (const y of [58, 152]) c.fillRect(0, y, 1400, 3)
-    c.fillStyle = '#14161a'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = `400 118px "BBH Hegarty", sans-serif`; c.fillText(reels[now], 700, 110)
+    c.fillStyle = '#14161a'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = `400 118px "BBH Hegarty", sans-serif`; c.fillText(FILMS[now].name, 700, 110)
   })
   const lit = new THREE.MeshBasicMaterial({ map: sign, color: '#cdb68c' }); lit.fog = false
   const top = SY + SH / 2 + 0.55
@@ -121,29 +122,34 @@ export function clients(): Set3 {
   const brush = model('twigs', { tint: '#8c8268' }), brush2 = model('rocks', {})
   brush.scale.setScalar(2.6); brush.position.set(-6.4, 0, 0.5); brush2.position.set(7.2, -0.03, -3.4); brush2.scale.setScalar(0.5); scene.add(brush, brush2)
 
-  const said = ['Now showing: a motorcycle ride through a night city.', 'Now showing: marigolds, lamps and a wedding hall.']
-  let to = 0, slip = 0
+  let to = 0, from = 0, go = 1
   const btns = () => document.querySelectorAll<HTMLElement>('[data-act=reel]')
   on('reel', (b: HTMLElement) => {
     const n = +b.dataset.n!
     if (n === to) return
-    to = n; slip = 1; now = n; sign.redraw(); say('reel-status', said[n])
+    from = go < 0.5 ? from : to; to = n; go = 0; now = n; films[n].rewind(); sign.redraw(); say('reel-status', FILMS[n].says)
     btns().forEach((x) => { const v = +x.dataset.n! === n; x.setAttribute('aria-pressed', String(v)); x.classList.toggle('quiet', !v) })
+    document.querySelectorAll('.sites a').forEach((x, i) => x.classList.toggle('on', i === n))
   })
-  say('reel-status', said[0])
-  const cA = new THREE.Color('#8fa6d8'), cB = new THREE.Color('#ff9a52'), c = new THREE.Color()
+  say('reel-status', FILMS[0].says)
+  const cA = new THREE.Color(), cB = new THREE.Color(), c = new THREE.Color()
+  const thrown = (n: number, o: THREE.Color) => { const g = FILMS[n].glow, t = films[n].time, i = Math.floor(t); return o.set(g[i % g.length]).lerp(c.set(g[(i + 1) % g.length]), t - i) }
   return {
     scene, camera,
     pre(r) { projector.render(r, roll) },
     update(f) {
       w.u.uT.value = f.t
-      // scrolling winds the film on; standing still, it runs slowly by itself
-      u.uT.value = f.calm ? 4 : f.t * 0.45 + (f.enter + f.hold * 2 + f.leave) * 5
-      u.uP.value += Math.sign(to - u.uP.value) * Math.min(Math.abs(to - u.uP.value), (f.dt || 0) / (f.calm ? 0.01 : 1.1))
-      slip = damp(slip, 0, 5, f.dt); u.uG.value = f.calm ? 0 : slip * 0.03 * Math.sin(f.t * 40)
+      u.uT.value = f.calm ? 0 : f.t
+      go = Math.min(1, go + (f.dt || 0) / (f.calm ? 0.01 : 0.9))
+      // it leaves slowly, runs, and settles into the gate
+      const was = u.uP.value; u.uP.value = go < 1 ? go * go * go * (go * (go * 6 - 15) + 10) : 0
+      u.uG.value = go < 1 && !f.calm && f.dt ? Math.min(0.12, (Math.abs(u.uP.value - was) / f.dt) * 0.03) : 0
+      if (go < 1) films[from].look()
+      films[to].look()
+      u.tA.value = films[go < 1 ? from : to].tex; u.tB.value = films[to].tex
       const fl = f.calm ? 1 : 0.95 + 0.05 * Math.sin(f.t * 23) * Math.sin(f.t * 7.3)
       u.uK.value = fl
-      c.copy(cA).lerp(cB, u.uP.value); bounce.color.copy(c); bounce.intensity = 40 * fl; beamM.uniforms.uC.value.copy(c).multiplyScalar(fl)
+      thrown(to, cB); thrown(from, cA); c.copy(cA).lerp(cB, go); bounce.color.copy(c); bounce.intensity = 40 * fl; beamM.uniforms.uC.value.copy(c).multiplyScalar(fl)
       frameCam(camera, f.aspect, 1, 1.12, 0.16)
       dolly(camera, f, [[-1, [1.5, 6.5, 17], [0, 3.2, -4]], [0, [-1.5, 1.75, 13.2], [0.15, 2.55, -4]], [1, [0.6, 1.95, 11.9], [0.1, 2.65, -4]], [2, [0.1, 3.3, 3.2], [0, 3.35, -4.2]]], 0.5)
     },

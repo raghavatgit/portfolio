@@ -30,14 +30,24 @@ export function previews() {
       if (on !== a || !a.isConnected) return
       name.textContent = n; where.textContent = w
       if (!card.matches(':popover-open')) card.showPopover()
-      // beside the row of links, on the side where there is room, so that it never covers the words
+      // beside the words where there is room, above them where there isn't, and never over the bar
       const r = a.getBoundingClientRect(), row = a.closest('.links,ul')!.getBoundingClientRect(), W = card.offsetWidth, H = card.offsetHeight
-      const side = a.closest<HTMLElement>('.ch')?.dataset.side, last = [...a.closest('.links,ul')!.querySelectorAll('a')].reduce((m, l) => Math.max(m, l.getBoundingClientRect().right), 0)
+      const ch = a.closest<HTMLElement>('.ch'), side = ch?.dataset.side
+      const floor = (document.querySelector('.dock')?.getBoundingClientRect().top ?? innerHeight) - H - 12
+      const fit = (y: number) => Math.max(12, Math.min(floor, y)), level = fit(r.top + r.height / 2 - H / 2)
+      // the longest line of words or links that the card would stand next to
+      const lines = [...ch?.querySelectorAll('h1,h2,p,a') ?? []].flatMap((el) => {
+        // a heading keeps a hidden copy of its words for screen readers: only what is seen counts
+        const seen = el.querySelector('.sr') ? [...el.children].filter((c) => !c.matches('.sr')) : [el]
+        return seen.flatMap((n) => { const g = document.createRange(); g.selectNodeContents(n); return [...(n.matches('a') ? [n.getBoundingClientRect()] : []), ...g.getClientRects()] })
+      })
+      const last = Math.max(row.left, ...lines.filter((l) => l.width && l.bottom > level - 8 && l.top < level + H + 8).map((l) => l.right))
       const x = side === 'mid' ? -1 : side === 'right' ? row.left - W - 20 : last + 20
       const beside = x > 12 && x + W < innerWidth - 12
-      const top = beside ? r.top + r.height / 2 - H / 2 : side === 'mid' || r.top < H + 24 ? r.bottom + 12 : r.top - H - 12
+      const above = Math.min(r.top, ...lines.filter((l) => l.width).map((l) => l.top)) - H - 12
+      const top = beside ? level : side === 'mid' || r.top < H + 24 ? r.bottom + 12 : above > 12 ? above : r.top - H - 12
       card.style.left = `${beside ? x : Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2))}px`
-      card.style.top = `${Math.max(12, Math.min(innerHeight - H - 12, top))}px`
+      card.style.top = `${beside ? top : Math.max(12, Math.min(innerHeight - H - 12, top))}px`
     }, 160)
   }
   const link = (e: Event) => (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="https:"]') ?? null

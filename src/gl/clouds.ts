@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { NOISE } from './glsl'
 import { low, quality } from './kit'
-import { image, later } from './media'
+import { image, later, own } from './media'
 import { Pass } from './passes'
 
 /** One 64 cubed block of cloud noise, unrolled in a picture as an 8 by 8 sheet. */
@@ -30,6 +30,8 @@ export class Clouds {
   private plain = new THREE.MeshBasicMaterial(); private size = new THREE.Vector2()
   constructor(private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, o: { sun: THREE.Vector3; time: THREE.IUniform; top: number; base: number; sunColor: string; shade: string; sky: string; haze: string; hazeAt: number }) {
     const c = (s: string) => ({ value: new THREE.Color(s) })
+    for (const t of [this.a, this.b, this.d]) own(t)
+    own({ dispose() { block?.dispose() } })
     this.d.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType)
     this.march = new Pass(`precision highp sampler3D;uniform sampler3D tN;uniform sampler2D tD;uniform mat4 uIVP;uniform vec3 uE,uSun,uSC,uSh,uSk,uHz;uniform float uT;${NOISE}
 const float TOP=${o.top.toFixed(2)},BASE=${o.base.toFixed(2)};
@@ -48,7 +50,7 @@ void main(){
   float j=fract(52.9829189*fract(dot(floor(mod(gl_FragCoord.xy,4.)),vec2(.7548,.5698))));j=(floor(mod(gl_FragCoord.x,4.))*4.+floor(mod(gl_FragCoord.y,4.))*7.);j=fract(j*.0625+.03125);
   float t=t0+j*(.2+t0*.016),T=1.,far=0.,fw=0.;vec3 C=vec3(0.),L=normalize(uSun+vec3(0.,.17,0.));float c=dot(d,uSun);
   float p0=mix(hg(c,.74),hg(c,-.12),.55),p1=mix(hg(c,.42),1.,.5);
-  for(int i=0;i<${low ? 34 : 72};i++){if(t>t1||T<.015)break;vec3 p=uE+d*t;float s=dens(p,t<70.),dt=.16+t*.019;
+  for(int i=0;i<${low ? 34 : 50};i++){if(t>t1||T<.015)break;vec3 p=uE+d*t;float s=dens(p,t<70.),dt=${low ? '.16+t*.019' : '.22+t*.027'};
     if(s>.002){float od=0.,l=.32;vec3 q=p;for(int k=0;k<${low ? 3 : 5};k++){q+=L*l;od+=dens(q,false)*l;l*=1.75;}
       float h=clamp((p.y-BASE)/(TOP-BASE),0.,1.);
       float sun=exp(-od*1.35)*p0+exp(-od*.42)*p1*.42+exp(-od*.13)*.16;
