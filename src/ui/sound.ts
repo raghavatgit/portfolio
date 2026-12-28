@@ -21,7 +21,7 @@ export function haptic(ms = 12) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(ms)
 }
 
-/** The record on the turntable: a slow four-chord loop, written for this page. */
+/** The song on the player: a slow four-chord loop, written for this page. */
 export class Record {
   level = 0
   playing = false
@@ -75,4 +75,40 @@ export class Record {
       this.next += beat; this.step++
     }
   }
+}
+
+/** Rain on a window: filtered noise with a slow swell, and single drops on the sill. */
+let rain: { g: GainNode; id: number; src: AudioBufferSourceNode } | undefined
+export function setRain(v: boolean) {
+  if (v === !!rain) return
+  if (!v) { const r = rain!; rain = undefined; clearInterval(r.id); r.g.gain.setTargetAtTime(0, ctx!.currentTime, 0.4); r.src.stop(ctx!.currentTime + 2.5); return }
+  const c = audio(), n = c.sampleRate * 4, b = c.createBuffer(2, n, c.sampleRate)
+  for (let k = 0; k < 2; k++) {
+    const d = b.getChannelData(k)
+    let p = 0
+    for (let i = 0; i < n; i++) { p = p * 0.86 + (Math.random() * 2 - 1) * 0.14; d[i] = p + (Math.random() < 0.0009 ? (Math.random() - 0.5) * 0.9 : 0) }
+    // the loop's end runs into its start
+    for (let i = 0; i < 4000; i++) d[n - 4000 + i] = d[n - 4000 + i] * (1 - i / 4000) + d[i] * (i / 4000)
+  }
+  const src = c.createBufferSource(), g = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter()
+  src.buffer = b; src.loop = true
+  hp.type = 'highpass'; hp.frequency.value = 260; lp.type = 'lowpass'; lp.frequency.value = 5200
+  g.gain.value = 0; g.gain.setTargetAtTime(0.34, c.currentTime, 0.9)
+  src.connect(hp).connect(lp).connect(g).connect(c.destination); src.start()
+  const plink = () => {
+    const t = c.currentTime, o = c.createOscillator(), e = c.createGain(), f = 700 + Math.random() * 1500
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.04)
+    e.gain.setValueAtTime(0.018 + Math.random() * 0.03, t); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.09)
+    o.connect(e).connect(g); o.start(t); o.stop(t + 0.1)
+  }
+  rain = { g, src, id: window.setInterval(() => { if (Math.random() < 0.55) plink() }, 170) }
+}
+/** Two soft bells, for the end of a minute. */
+export function bell() {
+  const c = audio()
+  ;[528, 792].forEach((f, i) => {
+    const t = c.currentTime + i * 0.28, o = c.createOscillator(), g = c.createGain()
+    o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4)
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 2.5)
+  })
 }

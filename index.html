@@ -1,168 +1,185 @@
 <!doctype html>
-<html lang="en" data-theme="rust">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Raghav Goyal, software and hardware projects</title>
-    <meta name="description" content="Raghav Goyal is a computer science student in Delhi who builds privacy tools for Windows, emergency radios and websites." />
-    <meta name="theme-color" content="#ee4a1e" />
+    <meta name="description" content="Raghav Goyal is a computer science student in Delhi who builds privacy tools for Windows, emergency wearables and websites." />
+    <meta name="theme-color" content="#b9bcbb" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://contactraghav.web.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://contactraghav.web.app/" />
     <meta property="og:title" content="Raghav Goyal, software and hardware projects" />
-    <meta property="og:description" content="Privacy tools for Windows, emergency radios and websites, shown in 3D." />
+    <meta property="og:description" content="Take the cable car down into twelve small places, each built around something Raghav made." />
     <meta property="og:image" content="https://contactraghav.web.app/assets/share.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
-    <a class="skip" href="#work">Skip to the work</a>
+    <body>
+    <a class="skip" href="#streamshield" data-go="2">Skip to the work</a>
+    <div class="load" role="status"><span class="sr">Opening</span><div class="day"></div><div class="rise"><div class="sun"></div></div><div class="hole"></div><div class="night"></div></div>
     <canvas id="stage" aria-hidden="true"></canvas>
 
-    <header class="bar">
-      <a class="mark" href="#top" data-go="0">Raghav Goyal</a>
-      <div class="tools">
-        <button class="drop sound" type="button" aria-pressed="false"><span>Sound off</span></button>
-        <button class="drop" id="theme" type="button"><i aria-hidden="true"></i><span>Rust</span></button>
-        <button class="drop" id="index-open" type="button" aria-haspopup="dialog"><span>All work</span></button>
-      </div>
-    </header>
-    <nav class="rail" aria-label="Chapters"></nav>
+    <button class="logo" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="9 11 46 32" aria-hidden="true"><path d="M10.4 12.0L10.4 42.0L21.8 42.0L21.8 31.1L27.4 31.1L38.4 42.0L53.6 42.0L41.0 30.8L43.8 30.8Q47.4 30.7 49.5 29.2Q51.6 27.8 51.6 23.9L51.6 19.0Q51.6 14.8 49.2 13.4Q46.8 12.0 42.9 12.0L10.4 12.0M36.4 27.8L21.8 27.8L21.8 15.3L36.4 15.3Q38.3 15.3 39.3 16.3Q40.3 17.2 40.3 18.7L40.3 24.4Q40.3 26.0 39.3 26.9Q38.3 27.8 36.4 27.8"/></svg><span class="here" aria-hidden="true"><span></span></span></button>
+    <div id="menu" popover aria-label="Menu" role="dialog">
+      <ul>
+        <li><a href="#top" data-go="0">Home</a></li>
+        <li><a href="mailto:goyalraghav1289@gmail.com">Email me</a></li>
+        <li><a href="https://github.com/raghavatgit" rel="me">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/raghav-goyal-linkd/" rel="me">LinkedIn</a></li>
+      </ul>
+      <div class="look" role="radiogroup" aria-label="Look of the picture"><button type="button" role="radio" aria-checked="true">Natural</button><button type="button" role="radio" aria-checked="false">Film</button><button type="button" role="radio" aria-checked="false">Mono</button></div>
+    </div>
 
-    <dialog id="index" aria-label="All work"><div class="index-in"><ol></ol><div class="index-end"><button class="drop" type="button" data-close><span>Close</span></button><button class="drop sound" type="button" aria-pressed="false"><span>Sound off</span></button></div></div></dialog>
+    <div class="dock">
+      <button class="round sound" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+      <nav class="places" aria-label="Places"></nav>
+      <button class="round" id="index-open" type="button" aria-haspopup="dialog" aria-label="Everything, as a list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M4.500 12h15M4.500 17h9"/></svg></button>
+    </div>
+
+    <dialog id="index" aria-label="Everything">
+      <div class="sheet">
+        <ol></ol>
+        <div class="more">
+          <p>Also on GitHub</p>
+          <ul>
+            <li><a href="https://github.com/raghavatgit/Orbit-SmartCity">Orbit, a city services portal</a></li>
+            <li><a href="https://github.com/raghavatgit/til">Things I learned today</a></li>
+            <li><a href="https://github.com/raghavatgit?tab=repositories">Every repository</a></li>
+          </ul>
+        </div>
+        <div class="sheet-end">
+          <button class="round" type="button" data-close aria-label="Close the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </div>
+    </dialog>
 
     <main>
-      <section id="top" class="ch hero" data-name="Raghav" data-ground="a" data-ink="paper">
+      <section id="top" class="ch" data-name="Welcome" data-ink="ink" data-side="left">
         <div class="in">
-          <h1 class="hidden-title">Raghav Goyal</h1>
-          <p class="lead">I’m a computer science student in Delhi. I build for things you can’t see: a hidden window, a radio signal, a step in the dark.</p>
-          <p class="hint">Move to pull the liquid. Scroll to go under.</p>
+          <h1>Raghav Goyal</h1>
+          <p class="lead">I build privacy tools, emergency wearables and websites. Each one has a place of its own below the clouds, and you can use it there.</p>
+          <p class="links"><a class="btn" href="#lake" data-go="1" data-ride>Ride down</a><button class="btn quiet" type="button" data-list>See the list</button></p>
+        </div>
+        <a class="badge" href="#lake" data-go="1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="ring" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs><text><textPath href="#ring" textLength="268">Scroll to ride down · Scroll to ride down ·</textPath></text></svg><svg class="to" viewBox="0 0 24 24"><path d="M12 4.500v15M5.500 13l6.500 6.500 6.500-6.500"/></svg></a>
+      </section>
+      <section id="lake" class="ch" data-name="Raghav" data-ink="ink" data-side="top">
+        <div class="in">
+          <h2 class="sr">About me</h2>
+          <p class="lead">I study computer science in Delhi and build things for the moments when technology lets people down.</p>
+          <p class="hint">Every letter has something of mine built into it. Pick one.</p>
         </div>
       </section>
-
-      <div id="work">
-      <section id="streamshield" class="ch" data-name="StreamShield" data-ground="c">
+      <section id="streamshield" class="ch" data-name="StreamShield" data-ink="ink" data-side="left">
         <div class="in">
-          <h2>Stream<br>Shield</h2>
-          <p class="lead">Hides the windows you choose from anyone watching your screen. You still see all of them.</p>
-          <p class="hint">Move the frame. Inside it is what your viewers get.</p>
-          <p class="links"><a class="btn" href="https://github.com/raghavatgit/StreamShield/releases/latest"><span>Download for Windows</span></a><a class="btn quiet" href="https://github.com/raghavatgit/StreamShield"><span>View code</span></a></p>
-          <p class="made">Made with Rust, Tauri, the Windows API and React</p>
+          <h2>Share the screen, keep the secret</h2>
+          <p class="lead">StreamShield hides the windows you choose from everyone watching. You still see all of them.</p>
+          <p class="links"><button class="btn" type="button" data-act="hide" aria-pressed="false">Hide the chat</button><button class="btn quiet" type="button" data-act="mask" aria-pressed="false">Use black boxes</button></p>
+          <p class="status" id="stream-status" role="status"></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/StreamShield/releases/latest">Download for Windows</a><a class="btn quiet" href="https://github.com/raghavatgit/StreamShield">View code</a></p>
+          <p class="made">Rust, Tauri and the Windows API</p>
         </div>
       </section>
-
-      <section id="aegis-raksha" class="ch right" data-name="Aegis-Raksha" data-ground="d">
+      <section id="aegis-raksha" class="ch" data-name="Aegis-Raksha" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>Aegis-Raksha</h2>
-          <p class="lead">Gets a call for help out when the phone network is down. Small radios pass it hill to hill until one reaches a gateway.</p>
-          <p class="hint">Tap a radio to switch it off, then see if the message still gets through.</p>
-          <p class="links"><button class="btn" type="button" data-act="sos"><span>Send for help</span></button><a class="btn quiet" href="https://github.com/raghavatgit/Aegis-Raksha"><span>View code</span></a></p>
+          <h2>A button that finds help</h2>
+          <p class="lead">Aegis-Raksha is a wearable that hears a scream or a press, sounds a siren, and passes the call from radio to radio when phones have no signal.</p>
+          <p class="links"><button class="btn" type="button" data-act="sos">Press for help</button><button class="btn quiet" type="button" data-act="scream">Make it hear a scream</button></p>
           <p class="status" id="aegis-status" role="status"></p>
-          <p class="made">Made with C++, ESP32, LoRa, Bluetooth and Flutter</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Aegis-Raksha">View code</a></p>
+          <p class="made">C++ on an ESP32, LoRa, Bluetooth and Flutter</p>
         </div>
       </section>
-
-      <section id="navdrishti" class="ch" data-name="NavDrishti" data-ground="b">
+      <section id="navdrishti" class="ch" data-name="NavDrishti" data-ink="paper" data-side="left">
         <div class="in">
-          <h2>NavDrishti</h2>
-          <p class="lead">Knows where you are in tunnels and buildings, from a phone’s motion sensors alone. Built for Smart India Hackathon 2026.</p>
-          <p class="hint">The raised line is where the sensors think you walked.</p>
-          <p class="links"><button class="btn" type="button" data-act="drift" aria-pressed="true"><span>Correct at every stop</span></button><a class="btn quiet" href="https://github.com/raghavatgit/NavDrishti"><span>View code</span></a></p>
+          <h2>Still on the map underground</h2>
+          <p class="lead">Satellites can’t reach a tunnel. NavDrishti works out where the car is from a phone’s own motion sensors.</p>
+          <p class="hint">The red car is where bare sensors would put you.</p>
+          <p class="links"><button class="btn" type="button" data-act="drift" aria-pressed="true">Turn correction off</button></p>
           <p class="status" id="nav-status" role="status"></p>
-          <p class="made">Made with Python, a Kalman filter, a neural network and Kotlin</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/NavDrishti">View code</a></p>
+          <p class="made">Python, a Kalman filter and a neural network. Made for Smart India Hackathon 2026</p>
         </div>
       </section>
-
-      <section id="bitverse-agrostat" class="ch right" data-name="Agrostat" data-ground="c">
+      <section id="bitverse-agrostat" class="ch" data-name="Agrostat" data-ink="ink" data-side="right">
         <div class="in">
-          <h2>Bitverse Agrostat</h2>
-          <p class="lead">Probes in the soil warn a farmer before the crop shows it. Out of more than 300 hackathon teams, it finished in the top 20.</p>
+          <h2>The soil speaks first</h2>
+          <p class="lead">Agrostat’s probes warn a farmer before the crop shows it, and read the advice aloud in Hindi. It finished in the top 20 of more than 300 hackathon teams.</p>
           <div class="field"><label for="water">Water the field</label><input id="water" type="range" min="0" max="100" value="55" /></div>
           <p class="status" id="agro-status" role="status"></p>
-          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Bitverse-Agrostat"><span>View code</span></a></p>
-          <p class="made">Made with ESP32, Python, FastAPI and React</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Bitverse-Agrostat">View code</a></p>
+          <p class="made">ESP32, Python, FastAPI and React</p>
         </div>
       </section>
-
-      <section id="anxiouslyoptimized" class="ch" data-name="AnxiouslyOptimized" data-ground="a">
+      <section id="anxiouslyoptimized" class="ch" data-name="AnxiouslyOptimized" data-ink="paper" data-side="left">
         <div class="in">
-          <h2 class="long">Anxiously<wbr>Optimized</h2>
-          <p class="lead">Cleans up a Windows PC and tunes it for games. Every change is written down first, so all of it can be undone.</p>
-          <p class="links"><button class="btn" type="button" data-act="tune"><span>Clean and tune</span></button><a class="btn quiet" href="https://github.com/raghavatgit/AnxiouslyOptimized"><span>View code</span></a></p>
+          <h2>Clean the machine, keep the way back</h2>
+          <p class="lead">AnxiouslyOptimized clears memory, removes leftovers and tunes Windows for games. It writes down every change first, so any of it can be undone.</p>
+          <p class="links"><button class="btn" type="button" data-act="tune">Clean it</button><button class="btn quiet" type="button" data-act="undo">Undo</button></p>
           <p class="status" id="pc-status" role="status"></p>
-          <p class="made">Made with Rust, egui and the Windows API</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/AnxiouslyOptimized">View code</a></p>
+          <p class="made">Rust, egui and the Windows API</p>
         </div>
       </section>
-
-      <section id="ytm-player" class="ch right" data-name="YTM Player" data-ground="d">
+      <section id="ytm-player" class="ch" data-name="YTM Player" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>YTM Player</h2>
-          <p class="lead">Puts YouTube Music inside Discord, lit by the colours of whatever is playing.</p>
-          <p class="links"><button class="btn" type="button" data-act="play"><span>Play the record</span></button><button class="btn quiet" type="button" data-act="cover"><span>Next cover</span></button><a class="btn quiet" href="https://github.com/raghavatgit/vencord-ytm-player"><span>View code</span></a></p>
-          <p class="made">Made with TypeScript, React and Vencord</p>
+          <h2>Music that lights the room</h2>
+          <p class="lead">A YouTube Music player that lives inside Discord and glows with the cover that’s playing.</p>
+          <p class="hint">The keys on it work.</p>
+          <p class="links"><button class="btn" type="button" data-act="play" aria-pressed="false">Play</button><button class="btn quiet" type="button" data-act="cover">Next song</button></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/vencord-ytm-player">View code</a></p>
+          <p class="made">TypeScript, React and Vencord</p>
         </div>
       </section>
-
-      <section id="sidereal" class="ch" data-name="Sidereal" data-ground="b">
+      <section id="clients" class="ch" data-name="Client sites" data-ink="paper" data-side="left">
         <div class="in">
-          <h2>Sidereal</h2>
-          <p class="lead">A client’s personal site that you ride through on a motorcycle.</p>
-          <p class="made">Made with Three.js and TypeScript</p>
+          <h2>Work for other people</h2>
+          <p class="lead">For about two years I’ve built sites for local clients. One you ride through on a motorcycle. One belongs to a wedding film studio.</p>
+          <div class="links" role="group" aria-label="Reel"><button class="btn" type="button" data-act="reel" data-n="0" aria-pressed="true">Sidereal</button><button class="btn quiet" type="button" data-act="reel" data-n="1" aria-pressed="false">BrandNest</button></div>
+          <p class="status" id="reel-status" role="status"></p>
+          <p class="made">Three.js, React and TypeScript</p>
         </div>
       </section>
-
-      <section id="brandnest" class="ch right" data-name="BrandNest" data-ground="c">
+      <section id="zenflow" class="ch" data-name="Zenflow" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>BrandNest</h2>
-          <p class="lead">A home for a wedding and film production studio, built around its films.</p>
-          <p class="hint">Move to run the film.</p>
-          <p class="made">Made with React, TypeScript and Tailwind</p>
+          <h2>One quiet minute</h2>
+          <p class="lead">Zenflow is a focus timer that makes its own rain. This is the same idea, in one window.</p>
+          <p class="hint">Wipe the glass.</p>
+          <p class="links"><button class="btn" type="button" data-act="minute">Start a minute</button><button class="btn quiet" type="button" data-act="rain" aria-pressed="false">Hear the rain</button></p>
+          <p class="status" id="rain-status" role="status"></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Zenflow">View code</a></p>
+          <p class="made">React and the Web Audio API</p>
         </div>
       </section>
-
-      <section id="orbit-smartcity" class="ch" data-name="Orbit" data-ground="a">
+      <section id="notes" class="ch" data-name="Notes" data-ink="ink" data-side="left">
         <div class="in">
-          <h2>Orbit</h2>
-          <p class="lead">One place for everything a city does for you. Pick a service to find it on the map.</p>
-          <div class="pick" role="group" aria-label="City services">
-            <button class="btn" type="button" data-city="0" aria-pressed="true"><span>Transport</span></button>
-            <button class="btn" type="button" data-city="1" aria-pressed="false"><span>Permits</span></button>
-            <button class="btn" type="button" data-city="2" aria-pressed="false"><span>Emergencies</span></button>
-            <button class="btn" type="button" data-city="3" aria-pressed="false"><span>Feedback</span></button>
-          </div>
-          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Orbit-SmartCity"><span>View code</span></a></p>
-          <p class="made">Made with React and Tailwind</p>
+          <h2>I write down what I learn</h2>
+          <p class="lead">Linux, networks, databases, compilers, algorithms, and the labs from my degree. All of it is public.</p>
+          <p class="hint">Pull a card.</p>
+          <p class="links"><button class="btn" type="button" data-act="card">Next card</button></p>
+          <p class="status" id="notes-status" role="status"></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/til">Notes</a><a class="btn quiet" href="https://github.com/raghavatgit/dsa-patterns">Algorithms</a><a class="btn quiet" href="https://github.com/raghavatgit/sau-cs-core">Coursework</a></p>
         </div>
       </section>
-      </div>
-
-      <section id="about" class="ch right" data-name="My desk" data-ground="d">
+      <section id="about" class="ch" data-name="Desk" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>My desk</h2>
-          <p class="lead">I’m studying computer science at South Asian University, class of 2029. Most of what you just saw was made here, at night.</p>
-          <p>For about two years I’ve also built full stack sites for local clients. Before that, in 2024, I worked on an AI bot for Discord servers with hundreds of thousands of members.</p>
+          <h2>Made here, mostly at night</h2>
+          <p class="lead">I’m at South Asian University, class of 2029. In 2024 I worked on an AI bot for Discord servers with hundreds of thousands of members.</p>
           <p class="hint keys-only">Type something. The keys are live.</p>
-          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/sau-cs-core"><span>See my coursework</span></a></p>
+          <p class="links"><button class="btn quiet" type="button" data-act="lamp" aria-pressed="true">Lamp off</button></p>
         </div>
       </section>
-
-      <section id="contact" class="ch last" data-name="Contact" data-ground="a" data-ink="paper">
+      <section id="contact" class="ch last" data-name="Contact" data-ink="paper" data-side="mid">
         <div class="in">
           <h2>Have something to build?</h2>
           <p class="lead"><a class="mail" href="mailto:goyalraghav1289@gmail.com">goyalraghav1289@gmail.com</a></p>
-          <p class="links"><button class="btn" type="button" data-copy="goyalraghav1289@gmail.com"><span>Copy email</span></button><button class="btn quiet" type="button" data-copy="@johnmaybesnow"><span>Copy Discord name</span></button></p>
-          <ul class="else">
-            <li><a href="https://github.com/raghavatgit" rel="me">GitHub</a></li>
-            <li><a href="https://www.linkedin.com/in/raghav-goyal-linkd/" rel="me">LinkedIn</a></li>
-            <li><a href="https://www.youtube.com/@socrates-anxious" rel="me">YouTube</a></li>
-            <li><a href="https://instagram.com/ykraghv" rel="me">Instagram</a></li>
-          </ul>
+          <p class="links"><button class="btn" type="button" data-copy="goyalraghav1289@gmail.com">Copy email</button><button class="btn quiet" type="button" data-copy="@johnmaybesnow">Copy Discord name</button></p>
+          <ul class="else"><li><a href="https://github.com/raghavatgit" rel="me">GitHub</a></li><li><a href="https://www.linkedin.com/in/raghav-goyal-linkd/" rel="me">LinkedIn</a></li><li><a href="https://www.youtube.com/@socrates-anxious" rel="me">YouTube</a></li><li><a href="https://instagram.com/ykraghv" rel="me">Instagram</a></li></ul>
+          <p class="hint">Touch the water to set a lantern down.</p>
         </div>
       </section>
     </main>
-    <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" /></filter></svg>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
