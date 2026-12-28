@@ -1,168 +1,187 @@
 <!doctype html>
-<html lang="en" data-theme="rust">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Raghav Goyal, software and hardware projects</title>
-    <meta name="description" content="Raghav Goyal is a computer science student in Delhi who builds privacy tools for Windows, emergency radios and websites." />
-    <meta name="theme-color" content="#ee4a1e" />
+    <meta name="description" content="Raghav Goyal is a computer science student in Delhi who builds privacy tools for Windows, emergency wearables and websites." />
+    <meta name="theme-color" content="#b9bcbb" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://contactraghav.web.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://contactraghav.web.app/" />
     <meta property="og:title" content="Raghav Goyal, software and hardware projects" />
-    <meta property="og:description" content="Privacy tools for Windows, emergency radios and websites, shown in 3D." />
+    <meta property="og:description" content="Take the cable car down into twelve small places, each built around something Raghav made." />
     <meta property="og:image" content="https://contactraghav.web.app/assets/share.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
-    <a class="skip" href="#work">Skip to the work</a>
+    <body>
+    <a class="skip" href="#streamshield" data-go="2">Skip to the work</a>
+    <div class="load" role="status"><span class="sr">Opening</span><div class="day"></div><div class="rise"><div class="sun"></div></div><div class="hole"></div><div class="night"></div></div>
     <canvas id="stage" aria-hidden="true"></canvas>
 
-    <header class="bar">
-      <a class="mark" href="#top" data-go="0">Raghav Goyal</a>
-      <div class="tools">
-        <button class="drop sound" type="button" aria-pressed="false"><span>Sound off</span></button>
-        <button class="drop" id="theme" type="button"><i aria-hidden="true"></i><span>Rust</span></button>
-        <button class="drop" id="index-open" type="button" aria-haspopup="dialog"><span>All work</span></button>
-      </div>
-    </header>
-    <nav class="rail" aria-label="Chapters"></nav>
+    <button class="logo" type="button" popovertarget="menu" aria-label="Menu"><svg class="mark" viewBox="-240 -940 1260 1200" aria-hidden="true"><g class="turn"><g class="orb"><mask id="moon" maskUnits="userSpaceOnUse" x="-220" y="-220" width="440" height="440"><path fill="#fff" d="M-220-220h440v440h-440z"/><circle class="shade" r="215"/></mask><circle r="215" mask="url(#moon)"/></g></g><path d="M53 58Q-30 58 -32 -8Q-32 -35 -15 -58Q3 -81 29 -81Q48 -81 62 -65Q73 -53 73 -35Q73 14 27 14Q3 14 -7 -5Q-2 31 52 31Q63 31 73 28Q160 5 223 -71Q251 -105 286 -165Q321 -225 364 -313L509 -606Q521 -630 536 -649Q552 -668 568 -684Q531 -683 490 -674Q448 -665 403 -650Q312 -619 261 -578Q165 -502 165 -436Q165 -396 210 -396Q263 -396 321 -430Q348 -446 370 -466Q393 -486 412 -509Q415 -512 418 -512Q425 -512 425 -507Q425 -468 330 -417Q242 -369 197 -369Q104 -369 104 -441Q104 -474 128 -510Q188 -598 336 -652Q462 -699 585 -700Q648 -754 715 -754Q742 -754 767 -743Q772 -741 772 -736Q772 -723 765 -726Q747 -735 725 -735Q677 -735 633 -699Q717 -691 758 -653Q793 -621 793 -572Q793 -532 774 -494Q754 -457 718 -422Q644 -349 538 -336Q545 -308 556 -274Q568 -240 586 -199Q633 -92 677 -57Q721 -22 765 -22Q800 -22 821 -45Q843 -68 843 -112Q843 -187 785 -270Q780 -277 780 -281Q780 -286 784 -286Q787 -286 793 -279Q867 -190 867 -104Q867 -44 828 -6Q787 32 734 32Q667 32 619 -25Q556 -102 518 -352Q600 -361 663 -427Q727 -494 727 -568Q727 -610 704 -639Q674 -675 615 -683Q579 -645 556 -586L460 -340Q441 -292 400 -212Q378 -168 345 -126Q312 -85 269 -45Q157 58 53 58Z"/></svg><span class="here" aria-hidden="true"><span></span></span></button>
+    <div id="menu" popover aria-label="Menu" role="dialog">
+      <ul>
+        <li><a href="#top" data-go="0">Home</a></li>
+        <li><a href="mailto:goyalraghav1289@gmail.com">Email me</a></li>
+        <li><a href="https://github.com/raghavatgit" rel="me">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/raghav-goyal-linkd/" rel="me">LinkedIn</a></li>
+        <li><button type="button" data-view></button></li>
+      </ul>
+      <div class="look" role="radiogroup" aria-label="Look of the picture"><button type="button" role="radio" aria-checked="true">Natural</button><button type="button" role="radio" aria-checked="false">Film</button><button type="button" role="radio" aria-checked="false">Mono</button></div>
+    </div>
 
-    <dialog id="index" aria-label="All work"><div class="index-in"><ol></ol><div class="index-end"><button class="drop" type="button" data-close><span>Close</span></button><button class="drop sound" type="button" aria-pressed="false"><span>Sound off</span></button></div></div></dialog>
+    <div class="dock">
+      <button class="round sound" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+      <nav class="places" aria-label="Places"></nav>
+      <button class="round" id="index-open" type="button" aria-haspopup="dialog" aria-label="Everything, as a list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M4.500 12h15M4.500 17h9"/></svg></button>
+    </div>
+
+    <dialog id="index" aria-label="Everything">
+      <div class="sheet">
+        <ol></ol>
+        <div class="more">
+          <p>Also on GitHub</p>
+          <ul>
+            <li><a href="https://github.com/raghavatgit/Orbit-SmartCity">Orbit, a city services portal</a></li>
+            <li><a href="https://github.com/raghavatgit/til">Things I learned today</a></li>
+            <li><a href="https://github.com/raghavatgit?tab=repositories">Every repository</a></li>
+          </ul>
+        </div>
+        <div class="sheet-end">
+          <button class="round" type="button" data-close aria-label="Close the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </div>
+    </dialog>
 
     <main>
-      <section id="top" class="ch hero" data-name="Raghav" data-ground="a" data-ink="paper">
+      <section id="top" class="ch" data-name="Welcome" data-ink="ink" data-side="left">
         <div class="in">
-          <h1 class="hidden-title">Raghav Goyal</h1>
-          <p class="lead">I’m a computer science student in Delhi. I build for things you can’t see: a hidden window, a radio signal, a step in the dark.</p>
-          <p class="hint">Move to pull the liquid. Scroll to go under.</p>
+          <h1><span class="sr">Raghav Goyal</span><svg class="name" viewBox="-180 -870 3480 2190" aria-hidden="true"><defs><clipPath id="sky"><path d="M1215 1150L1128 1183L1073 1180L1000 1150L905 1085L830 1062L783 1038L748 1008L690 940L650 915L628 890L560 790L483 655L462 640L448 654L420 705L378 745L339 834L320 863L195 995L146 1039L70 1090L-17 1127L-79 1144L-170 1150L-170 300L1215 300Z"/></clipPath><mask id="pen" maskUnits="userSpaceOnUse" x="-200" y="-900" width="3540" height="2260"><g><path pathLength="1" stroke-width="102" style="--a:0.15s;--t:0.59s" d="M423 -512L402 -478L374 -454L274 -398L198 -382L162 -390L142 -410L134 -438L146 -486L174 -530L266 -606L350 -646L510 -690L570 -694L582 -682L622 -698L630 -690L694 -674L734 -642L754 -602L758 -554L746 -506L710 -446L674 -410L610 -366L534 -346L530 -314L574 -166L614 -82L662 -26L718 2L774 -2L810 -14L830 -30L850 -66L854 -134L842 -182L818 -234L783 -283"/><path pathLength="1" stroke-width="127" style="--a:0.38s;--t:0.28s" d="M582 -682L522 -578L454 -414L358 -214L262 -74L210 -22L170 6L82 42L10 38L-14 14L-2 -18L63 -62"/><path pathLength="1" stroke-width="66" style="--a:0.39s;--t:0.05s" d="M618 -698L638 -722L686 -742L738 -746L769 -730"/><path pathLength="1" stroke-width="96" style="--a:0.47s;--t:0.31s" d="M1213 -296L1188 -334L1148 -346L1104 -338L1060 -314L976 -226L932 -146L920 -102L924 -38L948 -14L1004 -30L1076 -114L1112 -106L1112 -50L1132 -14L1160 -14L1176 -22L1212 -62L1209 -74"/><path pathLength="1" stroke-width="106" style="--a:0.71s;--t:0.08s" d="M1076 -114L1088 -126L1116 -130L1124 -138L1176 -242L1228 -272"/><path pathLength="1" stroke-width="96" style="--a:0.64s;--t:0.39s" d="M1575 -296L1566 -318L1534 -342L1494 -346L1466 -338L1422 -314L1358 -254L1302 -166L1282 -106L1282 -58L1290 -30L1310 -14L1342 -18L1374 -38L1442 -118L1474 -118L1466 -70L1406 78L1378 138L1338 190L1298 226L1266 242L1194 242L1154 206L1154 158L1169 147"/><path pathLength="1" stroke-width="106" style="--a:0.86s;--t:0.06s" d="M1470 -122L1482 -130L1534 -238L1554 -258L1590 -272"/><path pathLength="1" stroke-width="98" style="--a:0.86s;--t:0.35s" d="M1900 -605L1868 -598L1856 -586L1840 -530L1680 -170L1716 -158L1812 -254L1832 -266L1880 -270L1884 -250L1872 -206L1816 -90L1816 -42L1836 -10L1872 -10L1942 -76"/><path pathLength="1" stroke-width="106" style="--a:1.09s;--t:0.05s" d="M1884 -266L1959 -328"/><path pathLength="1" stroke-width="102" style="--a:1.02s;--t:0.06s" d="M1680 -170L1676 -142L1664 -130L1620 -30L1572 4"/><path pathLength="1" stroke-width="90" style="--a:0.87s;--t:0.05s" d="M1860 -590L1820 -616"/><path pathLength="1" stroke-width="96" style="--a:1.06s;--t:0.31s" d="M2291 -296L2266 -334L2226 -346L2182 -338L2138 -314L2054 -226L2010 -146L1998 -102L2002 -38L2026 -14L2082 -30L2154 -114L2190 -106L2190 -50L2210 -14L2238 -14L2254 -22L2290 -62L2287 -74"/><path pathLength="1" stroke-width="106" style="--a:1.29s;--t:0.08s" d="M2154 -114L2166 -126L2194 -130L2202 -138L2254 -242L2306 -272"/><path pathLength="1" stroke-width="100" style="--a:1.23s;--t:0.29s" d="M2528 -343L2476 -326L2456 -306L2380 -138L2372 -90L2380 -34L2400 -14L2436 -14L2472 -26L2532 -98L2572 -182L2576 -258L2592 -302L2637 -359"/><path pathLength="1" stroke-width="130" style="--a:1.39s;--t:0.52s" d="M1572 438L1536 390L1504 366L1396 462L1360 506L1356 526L1316 554L1312 578L1284 626L1260 694L1248 790L1256 846L1276 890L1308 922L1356 946L1424 950L1472 938L1512 918L1560 882L1636 794L1656 806L1656 818L1628 894L1544 1078L1472 1174L1416 1222L1328 1262L1244 1254L1220 1234L1216 1206L1244 1190L1291 1143"/><path pathLength="1" stroke-width="109" style="--a:1.69s;--t:0.05s" d="M1640 794L1656 790L1751 596"/><path pathLength="1" stroke-width="92" style="--a:1.41s;--t:0.17s" d="M1512 366L1584 318L1696 274L1744 266L1840 266L1868 278L1888 318L1872 366L1816 426L1732 478"/><path pathLength="1" stroke-width="102" style="--a:1.47s;--t:0.11s" d="M1356 526L1376 550L1396 554L1524 550L1664 514L1762 465"/><path pathLength="1" stroke-width="114" style="--a:1.48s;--t:0.05s" d="M1320 550L1292 526L1244 502L1204 462L1179 412"/><path pathLength="1" stroke-width="95" style="--a:1.41s;--t:0.12s" d="M1508 366L1484 338L1404 294L1348 282L1276 286L1228 306L1196 342L1184 378L1193 446"/><path pathLength="1" stroke-width="67" style="--a:1.67s;--t:0.21s" d="M1999 626L2039 634L2059 666L2059 718L2039 782L1991 866L1943 918L1907 942L1851 946"/><path pathLength="1" stroke-width="98" style="--a:1.67s;--t:0.21s" d="M2031 634L1987 626L1959 638L1895 694L1859 746L1823 830L1819 898L1827 926L1843 942L1871 949"/><path pathLength="1" stroke-width="92" style="--a:1.79s;--t:0.39s" d="M2268 617L2228 630L2200 658L2152 758L2116 866L2124 930L2144 946L2168 946L2200 930L2240 890L2296 798L2328 806L2300 894L2212 1086L2184 1130L2140 1178L2080 1206L2012 1198L1984 1170L1980 1122L1990 1106"/><path pathLength="1" stroke-width="103" style="--a:1.97s;--t:0.08s" d="M2296 798L2304 786L2340 774L2364 710L2400 646L2420 630L2468 617"/><path pathLength="1" stroke-width="92" style="--a:1.98s;--t:0.05s" d="M2324 802L2349 760"/><path pathLength="1" stroke-width="96" style="--a:2.00s;--t:0.31s" d="M2747 664L2722 626L2682 614L2638 622L2594 646L2510 734L2466 814L2454 858L2458 922L2482 946L2538 930L2610 846L2646 854L2646 910L2666 946L2694 946L2710 938L2746 898L2743 886"/><path pathLength="1" stroke-width="106" style="--a:2.23s;--t:0.08s" d="M2610 846L2622 834L2650 830L2658 822L2710 718L2762 688"/><path pathLength="1" stroke-width="98" style="--a:2.17s;--t:0.26s" d="M3068 355L3024 374L3004 450L2828 894L2828 934L2868 960"/><path pathLength="1" stroke-width="90" style="--a:2.18s;--t:0.05s" d="M3028 370L2988 344"/><path pathLength="1" stroke-width="96" style="--a:1.85s;--t:1.10s" d="M1215 1150L1123 1184L1068 1178L987 1143L905 1085L830 1062L777 1034L690 940L631 894L488 663L462 640L420 705L378 745L323 860L155 1031L85 1082L5 1119L-75 1143L-170 1150"/><path pathLength="1" stroke-width="70" style="--a:1.10s;--t:0.80s" d="M1880 -560L1925 -646L1959 -669L2002 -683L2084 -691L2371 -687L2638 -711L2900 -760L3180 -850"/><path pathLength="1" stroke-width="80" style="--a:2.33s;--t:0.40s" d="M2990 520L3064 340L3099 229L3131 81L3146 -60"/></g></mask></defs><g class="then" style="--w:2.75s" clip-path="url(#sky)"><circle class="up" cx="640" cy="770" r="135"/></g><g class="ink"><path d="M53 58Q-30 58 -32 -8Q-32 -35 -15 -58Q3 -81 29 -81Q48 -81 62 -65Q73 -53 73 -35Q73 14 27 14Q3 14 -7 -5Q-2 31 52 31Q63 31 73 28Q160 5 223 -71Q251 -105 286 -165Q321 -225 364 -313L509 -606Q521 -630 536 -649Q552 -668 568 -684Q531 -683 490 -674Q448 -665 403 -650Q312 -619 261 -578Q165 -502 165 -436Q165 -396 210 -396Q263 -396 321 -430Q348 -446 370 -466Q393 -486 412 -509Q415 -512 418 -512Q425 -512 425 -507Q425 -468 330 -417Q242 -369 197 -369Q104 -369 104 -441Q104 -474 128 -510Q188 -598 336 -652Q462 -699 585 -700Q648 -754 715 -754Q742 -754 767 -743Q772 -741 772 -736Q772 -723 765 -726Q747 -735 725 -735Q677 -735 633 -699Q717 -691 758 -653Q793 -621 793 -572Q793 -532 774 -494Q754 -457 718 -422Q644 -349 538 -336Q545 -308 556 -274Q568 -240 586 -199Q633 -92 677 -57Q721 -22 765 -22Q800 -22 821 -45Q843 -68 843 -112Q843 -187 785 -270Q780 -277 780 -281Q780 -286 784 -286Q787 -286 793 -279Q867 -190 867 -104Q867 -44 828 -6Q787 32 734 32Q667 32 619 -25Q556 -102 518 -352Q600 -361 663 -427Q727 -494 727 -568Q727 -610 704 -639Q674 -675 615 -683Q579 -645 556 -586L460 -340Q441 -292 400 -212Q378 -168 345 -126Q312 -85 269 -45Q157 58 53 58ZM1139 2Q1117 2 1103 -11Q1083 -28 1083 -68Q1083 -94 1092 -127Q1058 -70 1021 -34Q983 1 953 1Q927 1 912 -22Q896 -44 896 -83Q896 -178 981 -279Q995 -296 1013 -310Q1031 -324 1052 -335Q1095 -357 1135 -357Q1184 -357 1213 -325Q1220 -318 1220 -309Q1220 -292 1202 -296Q1192 -332 1155 -332Q1113 -332 1056 -273Q1036 -251 1018 -228Q1000 -204 984 -178Q941 -106 941 -61Q941 -27 967 -27Q996 -27 1034 -71Q1055 -95 1077 -130Q1099 -165 1123 -211Q1133 -230 1141 -242Q1149 -254 1154 -260Q1170 -276 1192 -275L1212 -272Q1225 -269 1234 -271Q1225 -262 1212 -242Q1200 -223 1184 -192Q1167 -159 1156 -132Q1145 -105 1141 -84Q1139 -74 1138 -66Q1137 -57 1137 -50Q1137 -24 1151 -24Q1171 -24 1206 -68L1210 -73L1224 -64L1220 -58Q1179 2 1139 2ZM1233 261Q1180 261 1154 226Q1143 209 1143 181Q1143 159 1149 149L1167 148Q1162 166 1162 179Q1162 233 1225 233Q1283 233 1343 140Q1360 114 1378 78Q1395 41 1411 -5Q1422 -35 1432 -66Q1443 -96 1454 -127Q1418 -69 1382 -34Q1345 1 1314 1Q1289 1 1274 -22Q1258 -44 1258 -83Q1258 -177 1342 -279Q1356 -296 1374 -310Q1392 -324 1413 -335Q1456 -357 1496 -357Q1545 -357 1574 -325Q1581 -318 1581 -309Q1581 -292 1563 -296Q1553 -332 1517 -332Q1475 -332 1418 -273Q1376 -229 1345 -178Q1303 -108 1303 -61Q1303 -27 1328 -27Q1358 -27 1396 -71Q1437 -120 1485 -211Q1504 -247 1515 -260Q1531 -276 1553 -275L1574 -272Q1586 -269 1595 -271Q1588 -264 1581 -256Q1574 -248 1569 -240Q1560 -226 1549 -204Q1538 -183 1527 -154Q1515 -123 1504 -94Q1494 -65 1483 -39Q1458 25 1437 72Q1416 119 1400 150Q1389 172 1372 190Q1356 208 1335 224Q1286 261 1233 261ZM1572 7Q1606 -71 1670 -216Q1733 -362 1827 -574Q1828 -577 1828 -580Q1829 -583 1829 -586Q1829 -600 1817 -616H1871Q1899 -616 1899 -603Q1899 -596 1893 -582Q1862 -515 1813 -406Q1764 -297 1696 -146Q1711 -167 1732 -189Q1753 -211 1779 -234Q1797 -251 1819 -266Q1841 -282 1867 -296Q1926 -329 1954 -329Q1961 -329 1964 -328Q1948 -300 1934 -274Q1921 -248 1909 -225Q1851 -113 1844 -70Q1841 -55 1841 -44Q1841 -17 1861 -17Q1888 -17 1934 -84L1949 -75Q1897 4 1846 4Q1783 4 1783 -61Q1783 -114 1848 -218Q1858 -234 1858 -245Q1858 -257 1847 -257Q1836 -257 1818 -246Q1801 -234 1777 -212Q1739 -177 1706 -128Q1672 -78 1643 -14Q1636 1 1611 2Q1578 4 1572 7ZM2217 2Q2195 2 2181 -11Q2161 -28 2161 -68Q2161 -94 2170 -127Q2136 -70 2099 -34Q2061 1 2031 1Q2005 1 1990 -22Q1974 -44 1974 -83Q1974 -178 2059 -279Q2073 -296 2091 -310Q2109 -324 2130 -335Q2173 -357 2213 -357Q2262 -357 2291 -325Q2298 -318 2298 -309Q2298 -292 2280 -296Q2270 -332 2233 -332Q2191 -332 2134 -273Q2114 -251 2096 -228Q2078 -204 2062 -178Q2019 -106 2019 -61Q2019 -27 2045 -27Q2074 -27 2112 -71Q2133 -95 2155 -130Q2177 -165 2201 -211Q2211 -230 2219 -242Q2227 -254 2232 -260Q2248 -276 2270 -275L2290 -272Q2303 -269 2312 -271Q2303 -262 2290 -242Q2278 -223 2262 -192Q2245 -159 2234 -132Q2223 -105 2219 -84Q2217 -74 2216 -66Q2215 -57 2215 -50Q2215 -24 2229 -24Q2249 -24 2284 -68L2288 -73L2302 -64L2298 -58Q2257 2 2217 2ZM2411 7Q2344 7 2344 -76Q2344 -123 2365 -175Q2381 -214 2398 -251Q2414 -288 2430 -322Q2441 -343 2469 -343H2530Q2512 -330 2496 -309Q2480 -288 2466 -259Q2401 -127 2401 -70Q2401 -26 2436 -26Q2496 -26 2562 -191Q2549 -218 2549 -255Q2549 -273 2554 -291Q2565 -328 2587 -347Q2607 -365 2624 -365Q2642 -365 2642 -349L2637 -331Q2615 -263 2596 -212Q2576 -160 2558 -125Q2489 7 2411 7ZM1310 1284Q1269 1284 1240 1265Q1205 1244 1205 1203Q1205 1130 1265 1130Q1284 1130 1298 1144Q1309 1156 1309 1174Q1309 1198 1291 1213Q1275 1228 1255 1228Q1235 1228 1221 1213Q1226 1246 1278 1246Q1383 1246 1485 1098Q1580 960 1656 783Q1531 965 1406 965Q1305 965 1255 909Q1211 859 1211 774Q1211 656 1285 540Q1233 517 1198 480Q1162 439 1162 395Q1162 332 1220 298Q1263 272 1323 272Q1426 272 1502 339Q1648 255 1784 255Q1907 255 1907 319Q1907 384 1800 461Q1652 566 1435 566Q1418 566 1402 565Q1386 564 1371 562Q1286 695 1286 802Q1286 867 1320 901Q1355 936 1406 936Q1482 936 1558 866Q1605 822 1669 732L1673 725Q1676 684 1677 682Q1679 666 1683 652Q1687 639 1693 626Q1713 588 1741 588Q1769 588 1769 621Q1769 657 1729 706Q1724 713 1716 721Q1708 729 1697 739Q1692 741 1682 771Q1663 832 1646 894Q1628 956 1608 1017Q1585 1086 1548 1137Q1510 1188 1462 1224Q1383 1284 1310 1284ZM1438 544Q1485 544 1533 535Q1600 522 1664 495Q1727 468 1786 425Q1801 414 1814 401Q1828 388 1841 372Q1869 337 1869 311Q1869 274 1807 274Q1671 274 1538 377Q1560 403 1573 433Q1576 439 1568 441H1565Q1558 441 1555 436Q1544 419 1521 390Q1445 454 1386 540Q1400 542 1412 543Q1425 544 1438 544ZM1301 516Q1370 421 1480 352Q1403 293 1320 293Q1276 293 1244 314Q1204 340 1204 392Q1204 474 1301 516ZM1863 960Q1790 960 1790 871Q1790 827 1811 778Q1841 707 1896 658Q1950 610 1998 610Q2072 610 2072 697Q2072 742 2050 792Q2024 852 1975 901Q1914 960 1863 960ZM1879 938Q1902 938 1928 919Q1961 895 2003 819Q2049 737 2049 687Q2049 642 2011 642Q1981 642 1943 680Q1906 717 1880 774Q1845 849 1845 894Q1845 938 1879 938ZM2062 1221Q2008 1221 1982 1186Q1971 1169 1971 1141Q1971 1119 1977 1109L1996 1108Q1990 1124 1990 1139Q1990 1193 2053 1193Q2108 1193 2167 1107Q2189 1075 2212 1030Q2235 985 2258 927Q2274 889 2288 851Q2303 813 2318 775Q2292 821 2274 850Q2257 879 2249 890Q2197 960 2147 960Q2091 960 2091 887Q2091 839 2113 785Q2145 707 2179 638Q2190 617 2217 617H2270Q2242 637 2211 701Q2141 842 2141 902Q2141 935 2165 935Q2211 935 2282 810Q2287 800 2309 756Q2331 713 2368 637Q2379 616 2406 616H2470Q2457 626 2434 652Q2426 665 2414 686Q2403 707 2390 737Q2374 776 2348 844Q2322 911 2281 1006Q2260 1056 2240 1092Q2219 1127 2202 1149Q2144 1221 2062 1221ZM2673 962Q2651 962 2637 949Q2617 932 2617 892Q2617 866 2626 833Q2592 890 2555 926Q2517 961 2487 961Q2461 961 2446 938Q2430 916 2430 877Q2430 782 2515 681Q2529 664 2547 650Q2565 636 2586 625Q2629 603 2669 603Q2718 603 2747 635Q2754 642 2754 651Q2754 668 2736 664Q2726 628 2689 628Q2647 628 2590 687Q2570 709 2552 732Q2534 756 2518 782Q2475 854 2475 899Q2475 933 2501 933Q2530 933 2568 889Q2589 865 2611 830Q2633 795 2657 749Q2667 730 2675 718Q2683 706 2688 700Q2704 684 2726 685L2746 688Q2759 691 2768 689Q2759 698 2746 718Q2734 737 2718 768Q2701 801 2690 828Q2679 855 2675 876Q2673 886 2672 894Q2671 903 2671 910Q2671 936 2685 936Q2705 936 2740 892L2744 887L2758 896L2754 902Q2713 962 2673 962ZM2819 960Q2790 960 2790 931Q2790 913 2802 882L2996 386Q2998 383 2998 380Q2998 377 2998 375Q2998 360 2986 344H3040Q3068 344 3068 357Q3068 363 3062 378L2868 872Q2855 904 2855 929Q2855 952 2869 960Z"/><path d="M1215 1149L1145 1169L1130 1171L1116 1171L1090 1165L1061 1155L1010 1131L937 1078L915 1066L888 1056L847 1047L792 1017L766 994L706 924L695 915L668 901L648 879L579 778L532 690L505 646L493 632L474 624L459 625L452 629L431 662L413 699L406 708L381 726L365 745L325 838L298 876L256 914L188 992L154 1022L123 1046L74 1077L-8 1114L-78 1136L-170 1148L-170 1152L-92 1153L-67 1150L-11 1136L38 1117L75 1099L149 1047L212 990L273 920L319 878L339 856L364 809L389 746L401 731L424 715L442 690L456 661L464 652L465 655L460 659L462 665L496 719L531 786L581 864L617 914L633 931L669 951L733 1026L767 1054L816 1079L886 1099L974 1161L1022 1184L1074 1200L1119 1199L1143 1190L1215 1151Z"/><path d="M1881 -559L1896 -570L1901 -577L1919 -620L1935 -643L1953 -655L1989 -667L2016 -672L2061 -676L2118 -676L2242 -669L2300 -669L2447 -677L2558 -687L2645 -698L2818 -728L2924 -753L3065 -799L3180 -849L3180 -851L3118 -837L3057 -820L2958 -788L2855 -762L2770 -745L2598 -719L2445 -705L2319 -699L2243 -699L2088 -706L2046 -703L2002 -696L1966 -684L1950 -676L1929 -663L1916 -651L1901 -631L1886 -601L1880 -586L1879 -561Z"/><path class="ear" d="M2991 521L3003 518L3008 512L3040 438L3086 324L3118 222L3139 136L3155 35L3154 -13L3148 -60L3144 -60L3124 16L3106 130L3080 242L3067 288L3037 373L2983 501L2982 509L2989 519Z"/></g><g class="then" style="--w:2.5s"><path d="M468 669L460 693L480 762L480 770L471 785L453 803L450 809L449 823L452 836L462 854L490 887L493 905L485 930L487 930L503 901L506 883L500 860L474 813L473 807L481 793L492 783L503 768L507 740L495 690L492 684L472 667ZM558 821L552 836L581 899L582 915L577 950L579 950L596 914L601 894L601 883L591 849L577 824L562 819ZM394 770L386 781L394 826L394 840L389 854L372 880L372 880L395 858L410 837L413 812L408 782L407 778L396 770ZM819 1041L877 979L911 937L921 927L929 925L976 985L1028 1039L1056 1054L1089 1064L1091 1060L1068 1047L1053 1035L960 916L947 906L935 904L929 904L919 909L901 928L854 986L817 1039Z"/><path class="lap" d="M180 1226L269 1214L292 1214L320 1220L364 1238L391 1244L410 1245L429 1242L481 1224L506 1218L530 1217L554 1222L608 1239L649 1245L689 1240L790 1207L790 1205L705 1218L660 1218L571 1192L540 1188L501 1194L457 1209L432 1215L417 1216L383 1208L337 1190L300 1185L273 1189L180 1224ZM380 1301L401 1301L464 1293L486 1297L523 1311L560 1316L597 1309L660 1284L660 1282L566 1291L543 1287L493 1270L470 1268L449 1271L416 1281L380 1299Z"/><path class="fly" d="M850 501L885 469L901 461L905 463L905 467L922 494L931 503L943 509L951 508L962 501L984 468L995 454L1002 449L1010 448L1063 464L1065 460L1032 435L1022 431L1005 430L989 439L962 478L955 486L949 488L946 477L930 453L919 444L905 441L894 446L886 454L850 499ZM700 592L735 566L740 567L739 570L752 590L759 597L769 601L780 599L787 592L805 564L813 557L855 569L857 567L831 544L814 542L805 545L782 577L773 584L775 582L763 561L751 551L740 549L735 550L726 558L700 592Z"/></g><g class="ear"><path style="--i:0" d="M3078 250C3027 238 2986 170 2985 122C3030 138 3082 198 3078 250Z"/><path style="--i:0" d="M3100 228C3099 176 3155 120 3202 107C3197 155 3151 220 3100 228Z"/><path style="--i:1" d="M3091 184C3043 171 3007 105 3007 59C3049 76 3097 135 3091 184Z"/><path style="--i:1" d="M3113 162C3110 112 3161 57 3204 43C3202 88 3161 152 3113 162Z"/><path style="--i:2" d="M3104 118C3059 104 3027 40 3029 -3C3068 14 3111 71 3104 118Z"/><path style="--i:2" d="M3126 96C3121 49 3167 -6 3208 -21C3207 22 3171 84 3126 96Z"/><path style="--i:3" d="M3117 51C3075 37 3047 -24 3050 -65C3087 -48 3125 8 3117 51Z"/><path style="--i:3" d="M3139 29C3133 -15 3174 -68 3211 -84C3213 -43 3181 16 3139 29Z"/><path style="--i:4" d="M3130 -15C3091 -30 3066 -88 3071 -127C3105 -109 3139 -56 3130 -15Z"/><path style="--i:4" d="M3152 -37C3144 -78 3181 -130 3215 -146C3218 -108 3191 -51 3152 -37Z"/><path style="--i:5" d="M3146 -45C3118 -87 3130 -166 3157 -205C3179 -163 3180 -83 3146 -45Z"/></g><g class="then"><path class="car" fill-rule="evenodd" d="M-9 -14h18v72h-18zM-96 58h192q16 0 16 16v10h-224v-10q0-16 16-16zM-88 96h176v138q0 26-26 26h-124q-26 0-26-26zM-68 114v56h58v-56zM10 114v56h58v-56z"/></g></svg></h1>
+          <p class="lead">I build privacy tools, emergency wearables and websites. Each one has a place of its own below the clouds<span class="live">, and you can use it there</span>.</p>
+          <p class="links"><a class="btn" href="#lake" data-go="1" data-ride>Ride down</a><button class="btn quiet" type="button" data-list>See the list</button></p>
+        </div>
+        <a class="badge" href="#lake" data-go="1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="ring" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs><text><textPath href="#ring" textLength="268">Scroll to ride down · Scroll to ride down ·</textPath></text></svg><svg class="to" viewBox="0 0 24 24"><path d="M12 4.500v15M5.500 13l6.500 6.500 6.500-6.500"/></svg></a>
+      </section>
+      <section id="lake" class="ch" data-name="Raghav" data-ink="ink" data-side="top">
+        <div class="in">
+          <h2 class="sr">About me</h2>
+          <p class="lead">I study computer science in Delhi and build things for the moments when technology lets people down.</p>
+          <p class="hint">Every letter has something of mine built into it. Pick one.</p>
         </div>
       </section>
-
-      <div id="work">
-      <section id="streamshield" class="ch" data-name="StreamShield" data-ground="c">
+      <section id="streamshield" class="ch" data-name="StreamShield" data-ink="ink" data-side="left">
         <div class="in">
-          <h2>Stream<br>Shield</h2>
-          <p class="lead">Hides the windows you choose from anyone watching your screen. You still see all of them.</p>
-          <p class="hint">Move the frame. Inside it is what your viewers get.</p>
-          <p class="links"><a class="btn" href="https://github.com/raghavatgit/StreamShield/releases/latest"><span>Download for Windows</span></a><a class="btn quiet" href="https://github.com/raghavatgit/StreamShield"><span>View code</span></a></p>
-          <p class="made">Made with Rust, Tauri, the Windows API and React</p>
+          <h2>Share the screen, keep the secret</h2>
+          <p class="lead">StreamShield hides the windows you choose from everyone watching. You still see all of them.</p>
+          <p class="links"><button class="btn" type="button" data-act="hide" aria-pressed="false">Hide the chat</button><button class="btn quiet" type="button" data-act="mask" aria-pressed="false">Use black boxes</button></p>
+          <p class="status" id="stream-status" role="status"></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/StreamShield/releases/latest">Download for Windows</a><a class="btn quiet" href="https://github.com/raghavatgit/StreamShield">View code</a></p>
+          <p class="made">Rust, Tauri and the Windows API</p>
         </div>
       </section>
-
-      <section id="aegis-raksha" class="ch right" data-name="Aegis-Raksha" data-ground="d">
+      <section id="aegis-raksha" class="ch" data-name="Aegis-Raksha" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>Aegis-Raksha</h2>
-          <p class="lead">Gets a call for help out when the phone network is down. Small radios pass it hill to hill until one reaches a gateway.</p>
-          <p class="hint">Tap a radio to switch it off, then see if the message still gets through.</p>
-          <p class="links"><button class="btn" type="button" data-act="sos"><span>Send for help</span></button><a class="btn quiet" href="https://github.com/raghavatgit/Aegis-Raksha"><span>View code</span></a></p>
+          <h2>A button that finds help</h2>
+          <p class="lead">Aegis-Raksha is a wearable that hears a scream or a press, sounds a siren, and passes the call from radio to radio when phones have no signal.</p>
+          <p class="links"><button class="btn" type="button" data-act="sos">Press for help</button><button class="btn quiet" type="button" data-act="scream">Make it hear a scream</button></p>
           <p class="status" id="aegis-status" role="status"></p>
-          <p class="made">Made with C++, ESP32, LoRa, Bluetooth and Flutter</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Aegis-Raksha">View code</a></p>
+          <p class="made">C++ on an ESP32, LoRa, Bluetooth and Flutter</p>
         </div>
       </section>
-
-      <section id="navdrishti" class="ch" data-name="NavDrishti" data-ground="b">
+      <section id="navdrishti" class="ch" data-name="NavDrishti" data-ink="paper" data-side="left">
         <div class="in">
-          <h2>NavDrishti</h2>
-          <p class="lead">Knows where you are in tunnels and buildings, from a phone’s motion sensors alone. Built for Smart India Hackathon 2026.</p>
-          <p class="hint">The raised line is where the sensors think you walked.</p>
-          <p class="links"><button class="btn" type="button" data-act="drift" aria-pressed="true"><span>Correct at every stop</span></button><a class="btn quiet" href="https://github.com/raghavatgit/NavDrishti"><span>View code</span></a></p>
+          <h2>Still on the map underground</h2>
+          <p class="lead">Satellites can’t reach a tunnel. NavDrishti works out where the car is from a phone’s own motion sensors.</p>
+          <p class="hint">The red car is where bare sensors would put you.</p>
+          <p class="links"><button class="btn" type="button" data-act="drift" aria-pressed="true">Turn correction off</button></p>
           <p class="status" id="nav-status" role="status"></p>
-          <p class="made">Made with Python, a Kalman filter, a neural network and Kotlin</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/NavDrishti">View code</a></p>
+          <p class="made">Python, a Kalman filter and a neural network. Made for Smart India Hackathon 2026</p>
         </div>
       </section>
-
-      <section id="bitverse-agrostat" class="ch right" data-name="Agrostat" data-ground="c">
+      <section id="bitverse-agrostat" class="ch" data-name="Agrostat" data-ink="ink" data-side="right">
         <div class="in">
-          <h2>Bitverse Agrostat</h2>
-          <p class="lead">Probes in the soil warn a farmer before the crop shows it. Out of more than 300 hackathon teams, it finished in the top 20.</p>
+          <h2>The soil speaks first</h2>
+          <p class="lead">Agrostat’s probes warn a farmer before the crop shows it, and read the advice aloud in Hindi. It finished in the top 20 of more than 300 hackathon teams.</p>
           <div class="field"><label for="water">Water the field</label><input id="water" type="range" min="0" max="100" value="55" /></div>
           <p class="status" id="agro-status" role="status"></p>
-          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Bitverse-Agrostat"><span>View code</span></a></p>
-          <p class="made">Made with ESP32, Python, FastAPI and React</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Bitverse-Agrostat">View code</a></p>
+          <p class="made">ESP32, Python, FastAPI and React</p>
         </div>
       </section>
-
-      <section id="anxiouslyoptimized" class="ch" data-name="AnxiouslyOptimized" data-ground="a">
+      <section id="anxiouslyoptimized" class="ch" data-name="AnxiouslyOptimized" data-ink="paper" data-side="left">
         <div class="in">
-          <h2 class="long">Anxiously<wbr>Optimized</h2>
-          <p class="lead">Cleans up a Windows PC and tunes it for games. Every change is written down first, so all of it can be undone.</p>
-          <p class="links"><button class="btn" type="button" data-act="tune"><span>Clean and tune</span></button><a class="btn quiet" href="https://github.com/raghavatgit/AnxiouslyOptimized"><span>View code</span></a></p>
+          <h2>Clean the machine, keep the way back</h2>
+          <p class="lead">AnxiouslyOptimized clears memory, removes leftovers and tunes Windows for games. It writes down every change first, so any of it can be undone.</p>
+          <p class="links"><button class="btn" type="button" data-act="tune">Clean it</button><button class="btn quiet" type="button" data-act="undo">Undo</button></p>
           <p class="status" id="pc-status" role="status"></p>
-          <p class="made">Made with Rust, egui and the Windows API</p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/AnxiouslyOptimized">View code</a></p>
+          <p class="made">Rust, egui and the Windows API</p>
         </div>
       </section>
-
-      <section id="ytm-player" class="ch right" data-name="YTM Player" data-ground="d">
+      <section id="ytm-player" class="ch" data-name="YTM Player" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>YTM Player</h2>
-          <p class="lead">Puts YouTube Music inside Discord, lit by the colours of whatever is playing.</p>
-          <p class="links"><button class="btn" type="button" data-act="play"><span>Play the record</span></button><button class="btn quiet" type="button" data-act="cover"><span>Next cover</span></button><a class="btn quiet" href="https://github.com/raghavatgit/vencord-ytm-player"><span>View code</span></a></p>
-          <p class="made">Made with TypeScript, React and Vencord</p>
+          <h2>Music that lights the room</h2>
+          <p class="lead">A YouTube Music player that lives inside Discord and glows with the cover that’s playing.</p>
+          <p class="hint">The keys on it work.</p>
+          <p class="links"><button class="btn" type="button" data-act="play" aria-pressed="false">Play</button><button class="btn quiet" type="button" data-act="cover">Next song</button></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/vencord-ytm-player">View code</a></p>
+          <p class="made">TypeScript, React and Vencord</p>
         </div>
       </section>
-
-      <section id="sidereal" class="ch" data-name="Sidereal" data-ground="b">
+      <section id="clients" class="ch" data-name="Client sites" data-ink="paper" data-side="left">
         <div class="in">
-          <h2>Sidereal</h2>
-          <p class="lead">A client’s personal site that you ride through on a motorcycle.</p>
-          <p class="made">Made with Three.js and TypeScript</p>
+          <h2>Work for other people</h2>
+          <p class="lead">For about two years I’ve built sites for local clients. One you ride through on a red motorcycle, one is for a film studio in Agra, one for an art studio in New Delhi.</p>
+          <div class="links" role="group" aria-label="Reel"><button class="btn" type="button" data-act="reel" data-n="0" aria-pressed="true">Sidereal</button><button class="btn quiet" type="button" data-act="reel" data-n="1" aria-pressed="false">BrandNest</button><button class="btn quiet" type="button" data-act="reel" data-n="2" aria-pressed="false">ArtOLiv</button></div>
+          <p class="status" id="reel-status" role="status"></p>
+          <p class="links sites"><a class="btn quiet on" href="https://sidereal-ashen.vercel.app/">Open Sidereal</a><a class="btn quiet" href="https://www.brandnestproduction.in/">Open BrandNest</a><a class="btn quiet" href="https://artoliv.com/">Open ArtOLiv</a></p>
+          <p class="made">Three.js, React and TypeScript</p>
         </div>
       </section>
-
-      <section id="brandnest" class="ch right" data-name="BrandNest" data-ground="c">
+      <section id="zenflow" class="ch" data-name="Zenflow" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>BrandNest</h2>
-          <p class="lead">A home for a wedding and film production studio, built around its films.</p>
-          <p class="hint">Move to run the film.</p>
-          <p class="made">Made with React, TypeScript and Tailwind</p>
+          <h2>One quiet minute</h2>
+          <p class="lead">Zenflow is a focus timer that makes its own rain. This is the same idea, in one window.</p>
+          <p class="hint">Wipe the glass.</p>
+          <p class="links"><button class="btn" type="button" data-act="minute">Start a minute</button><button class="btn quiet" type="button" data-act="rain" aria-pressed="false">Hear the rain</button></p>
+          <p class="status" id="rain-status" role="status"></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Zenflow">View code</a></p>
+          <p class="made">React and the Web Audio API</p>
         </div>
       </section>
-
-      <section id="orbit-smartcity" class="ch" data-name="Orbit" data-ground="a">
+      <section id="notes" class="ch" data-name="Notes" data-ink="ink" data-side="left">
         <div class="in">
-          <h2>Orbit</h2>
-          <p class="lead">One place for everything a city does for you. Pick a service to find it on the map.</p>
-          <div class="pick" role="group" aria-label="City services">
-            <button class="btn" type="button" data-city="0" aria-pressed="true"><span>Transport</span></button>
-            <button class="btn" type="button" data-city="1" aria-pressed="false"><span>Permits</span></button>
-            <button class="btn" type="button" data-city="2" aria-pressed="false"><span>Emergencies</span></button>
-            <button class="btn" type="button" data-city="3" aria-pressed="false"><span>Feedback</span></button>
-          </div>
-          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/Orbit-SmartCity"><span>View code</span></a></p>
-          <p class="made">Made with React and Tailwind</p>
+          <h2>I write down what I learn</h2>
+          <p class="lead">Linux, networks, databases, compilers, algorithms, and the labs from my degree. All of it is public.</p>
+          <p class="hint">Pull a card.</p>
+          <p class="links"><button class="btn" type="button" data-act="card">Next card</button></p>
+          <p class="status" id="notes-status" role="status"></p>
+          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/til">Notes</a><a class="btn quiet" href="https://github.com/raghavatgit/dsa-patterns">Algorithms</a><a class="btn quiet" href="https://github.com/raghavatgit/sau-cs-core">Coursework</a></p>
         </div>
       </section>
-      </div>
-
-      <section id="about" class="ch right" data-name="My desk" data-ground="d">
+      <section id="about" class="ch" data-name="Desk" data-ink="paper" data-side="right">
         <div class="in">
-          <h2>My desk</h2>
-          <p class="lead">I’m studying computer science at South Asian University, class of 2029. Most of what you just saw was made here, at night.</p>
-          <p>For about two years I’ve also built full stack sites for local clients. Before that, in 2024, I worked on an AI bot for Discord servers with hundreds of thousands of members.</p>
+          <h2>Made here, mostly at night</h2>
+          <p class="lead">I’m at South Asian University, class of 2029. In 2024 I worked on an AI bot for Discord servers with hundreds of thousands of members.</p>
           <p class="hint keys-only">Type something. The keys are live.</p>
-          <p class="links"><a class="btn quiet" href="https://github.com/raghavatgit/sau-cs-core"><span>See my coursework</span></a></p>
+          <p class="links"><button class="btn quiet" type="button" data-act="lamp" aria-pressed="true">Lamp off</button></p>
         </div>
       </section>
-
-      <section id="contact" class="ch last" data-name="Contact" data-ground="a" data-ink="paper">
+      <section id="contact" class="ch last" data-name="Contact" data-ink="paper" data-side="mid">
         <div class="in">
           <h2>Have something to build?</h2>
           <p class="lead"><a class="mail" href="mailto:goyalraghav1289@gmail.com">goyalraghav1289@gmail.com</a></p>
-          <p class="links"><button class="btn" type="button" data-copy="goyalraghav1289@gmail.com"><span>Copy email</span></button><button class="btn quiet" type="button" data-copy="@johnmaybesnow"><span>Copy Discord name</span></button></p>
-          <ul class="else">
-            <li><a href="https://github.com/raghavatgit" rel="me">GitHub</a></li>
-            <li><a href="https://www.linkedin.com/in/raghav-goyal-linkd/" rel="me">LinkedIn</a></li>
-            <li><a href="https://www.youtube.com/@socrates-anxious" rel="me">YouTube</a></li>
-            <li><a href="https://instagram.com/ykraghv" rel="me">Instagram</a></li>
-          </ul>
+          <p class="links"><button class="btn" type="button" data-copy="goyalraghav1289@gmail.com">Copy email</button><button class="btn quiet" type="button" data-copy="@johnmaybesnow">Copy Discord name</button></p>
+          <ul class="else"><li><a href="https://github.com/raghavatgit" rel="me">GitHub</a></li><li><a href="https://www.linkedin.com/in/raghav-goyal-linkd/" rel="me">LinkedIn</a></li><li><a href="https://www.youtube.com/@socrates-anxious" rel="me">YouTube</a></li><li><a href="https://instagram.com/ykraghv" rel="me">Instagram</a></li></ul>
+          <p class="hint">Touch the water to set a lantern down.</p>
         </div>
       </section>
     </main>
-    <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" /></filter></svg>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

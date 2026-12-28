@@ -16,23 +16,5 @@ float snoise(vec2 v){
 }
 float fbm(vec2 p){return snoise(p)*.6+snoise(p*2.03+7.1)*.28+snoise(p*4.1+3.7)*.12;}
 float hash1(float n){return fract(sin(n*127.1)*43758.5453);}
-`
-
-/** The photo studio every object is lit by: softboxes over a tinted room.
- *  Used for the environment maps and, directly, for reflections in the liquid. */
-export const STUDIO = /* glsl */ `
-float sbox(vec2 p,vec2 b,float s){vec2 d=abs(p)-b;return 1.-smoothstep(-s,s,max(d.x,d.y));}
-vec3 studio(vec3 d,vec3 tint){
-  vec3 c=mix(tint*.28,tint*.95,smoothstep(-.35,.55,d.y));
-  if(d.y>.02){vec2 q=d.xz/d.y;c+=vec3(1.,.98,.95)*5.*sbox(q-vec2(.25,-.35),vec2(1.05,.5),.08);
-    c+=vec3(1.)*2.2*sbox(q-vec2(-.4,1.5),vec2(1.5,.14),.06);}
-  if(d.x<-.05){vec2 q=d.zy/-d.x;c+=vec3(.95,.98,1.)*3.6*sbox(q-vec2(.1,.55),vec2(.28,.75),.06);}
-  if(d.x>.05){vec2 q=d.zy/d.x;c+=vec3(1.,.97,.92)*2.6*sbox(q-vec2(-.35,.6),vec2(.12,.8),.05);}
-  return c;
-}
-`
-
-export const FULL_VERT = /* glsl */ `
-varying vec2 vUv;
-void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}
+float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 `
